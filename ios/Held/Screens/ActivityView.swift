@@ -119,6 +119,15 @@ private struct EventRow: View {
                 Tag(text: "Paid on \(Rail.name(rail))")
             }
         case "approval.request":
+            // A request the phone did not sign by itself: the user approves it here, in their own time.
+            if let id = event.data?["requestId"]?.text, let request = model.waiting.first(where: { $0.requestId == id }) {
+                Button(model.busy ? "Approving…" : "Approve") {
+                    Task { await model.approveWaiting(request) }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(model.busy)
+                .padding(.top, 4)
+            }
             if let id = event.data?["requestId"]?.text, let line = model.gatewayLines[id] {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "key.horizontal")

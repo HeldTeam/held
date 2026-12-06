@@ -13,7 +13,8 @@ struct WelcomeBackView: View {
         model.tasks.filter { ["funded", "reported", "proposed"].contains($0.state) }
     }
     private var waitingTasks: [HeldTask] {
-        Array(model.tasks.filter { $0.state == "held" }.prefix(3))
+        // Held by the server, or decided again now the phone is back and waiting for the user's own tap.
+        Array(model.tasks.filter { $0.state == "held" || model.waitingRequest(for: $0) != nil }.prefix(3))
     }
 
     var body: some View {
@@ -155,7 +156,7 @@ struct WelcomeBackView: View {
 
     private func waitingLine(_ task: HeldTask) -> String {
         let amount = task.amount.map { Money.show($0) } ?? ""
-        return "The \(name(task)), \(amount). It's larger than I handle alone, so I waited for you."
+        return "The \(name(task)), \(amount). I kept this one for you."
     }
 
     // MARK: Pieces

@@ -34,7 +34,7 @@ struct HomeView: View {
 
             VStack(spacing: 10) {
                 ForEach(model.items.filter(\.critical)) { item in
-                    ItemRow(item: item, task: model.task(for: item))
+                    ItemRow(item: item, task: model.task(for: item), needsUser: model.tasks.contains { $0.itemId == item.id && model.waitingRequest(for: $0) != nil })
                 }
             }
 
@@ -62,13 +62,15 @@ struct HomeView: View {
 private struct ItemRow: View {
     var item: Item
     var task: HeldTask?
+    /// HELD has asked for the user's own approval on this one.
+    var needsUser = false
 
     var body: some View {
         Card {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: symbol)
                     .font(.system(size: 18))
-                    .foregroundStyle(item.status == "held" ? Palette.amber : Palette.sage)
+                    .foregroundStyle(item.status == "held" || needsUser ? Palette.amber : Palette.sage)
                     .frame(width: 26)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
@@ -91,6 +93,7 @@ private struct ItemRow: View {
     }
 
     private var symbol: String {
+        if needsUser { return "hand.raised" }
         switch item.status {
         case "done": return "checkmark.circle"
         case "settling": return "clock"
@@ -103,6 +106,7 @@ private struct ItemRow: View {
     /// One calm line about where this stands.
     private var line: String {
         let helper = task?.chosen?.helper.helperFirstName
+        if needsUser { return "Waiting for you." }
         switch item.status {
         case "done":
             return "Handled."
