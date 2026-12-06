@@ -252,6 +252,7 @@ This is a hackathon build on test networks. It is not ready for real money, and 
 | [contracts](contracts) | The vaults and the escrow (Foundry), tests, deploy scripts, ABIs and deployment files |
 | [chain/ens](chain/ens) | Scripts that register the names and write the records |
 | [chain/hedera](chain/hedera) | The log topic, the agent's identity, and notes from the live runs |
+| [video](video) | The demo video, recorded by code: Playwright drives the live board, ffmpeg joins the parts. `video/README.md` says how to re-record a scene |
 | [shared](shared) | The interfaces the parts were built against |
 | [.devdocs/kb](.devdocs/kb/README.md) | Product notes |
 | [.devdocs/plans](.devdocs/plans/README.md) | The build plan and research |

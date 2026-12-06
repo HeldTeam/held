@@ -151,15 +151,15 @@ function helperCard(h) {
   const key = `records:${h.name}`;
   const checks = records.get(h.name);
   return `
-  <article class="card helper">
+  <article class="card helper" data-helper="${esc(h.label)}">
     <div class="row-top">
       <h3>${link(`https://sepolia.app.ens.domains/${encodeURIComponent(h.name)}`, h.name, "")}</h3>
-      ${rail ? `<span class="pill">Paid on ${esc(RAIL_SHORT[rail] ?? rail)}</span>` : ""}
+      ${rail ? `<span class="pill" data-part="rail">Paid on ${esc(RAIL_SHORT[rail] ?? rail)}</span>` : ""}
     </div>
     <dl class="facts">
       ${tasks ? `<dt>Takes</dt><dd>${esc(tasks)}</dd>` : ""}
       ${ctx.minFee ? `<dt>Fee</dt><dd>from ${esc(money(ctx.minFee))}, within ${esc(ctx.turnaroundHours)} hours</dd>` : ""}
-      ${rec ? `<dt>Record</dt><dd>${esc(rec.done)} done, ${rec.disputed ? `${esc(rec.disputed)} disputed` : "none disputed"}</dd>` : ""}
+      ${rec ? `<dt>Record</dt><dd data-part="record">${esc(rec.done)} done, ${rec.disputed ? `${esc(rec.disputed)} disputed` : "none disputed"}</dd>` : ""}
       ${address ? `<dt>Address</dt><dd class="mono">${link(addressUrl(rail ?? "sepolia", address), short(address))}</dd>` : ""}
       ${h.endpoint ? `<dt>Bid requests</dt><dd class="mono">${esc(h.endpoint)}</dd>` : ""}
     </dl>
@@ -240,12 +240,12 @@ function fundingBlock(task) {
   }
   const result = forced.get(task.id);
   return `
-  <div class="step">
+  <div class="step" data-part="funding">
     <span class="label">Funding</span>
     <div>
       <p><span class="pill ${held ? "amber" : ""}">${esc(DECISION[f.decision] ?? f.decision)}</span>
         ${tier && !held ? `<span class="pill quiet">${esc(tier)}</span>` : ""}
-        ${f.explorerUrl ? `&nbsp;${link(f.explorerUrl, "Transaction")}` : ""}</p>
+        ${f.explorerUrl ? `&nbsp;<span data-part="tx">${link(f.explorerUrl, "Transaction")}</span>` : ""}</p>
       <p class="why">${esc(f.reason)} ${bits.join(" ")}</p>
       ${held && task.state === "held" && task.chosen ? `
       <div class="force">
@@ -260,19 +260,19 @@ function fundingBlock(task) {
 
 function settleBlock(task) {
   if (task.state === "settled") {
-    return `<div class="step"><span class="label">Escrow</span><div><p>Released to ${esc(firstName(task.chosen?.helper))}. The waiting time passed with no objection.</p></div></div>`;
+    return `<div class="step" data-part="escrow"><span class="label">Escrow</span><div><p>Released to ${esc(firstName(task.chosen?.helper))}. The waiting time passed with no objection.</p></div></div>`;
   }
   if (task.state === "refunded") {
-    return `<div class="step"><span class="label">Escrow</span><div><p>Returned to the user's vault.</p></div></div>`;
+    return `<div class="step" data-part="escrow"><span class="label">Escrow</span><div><p>Returned to the user's vault.</p></div></div>`;
   }
   if (task.state === "reported") {
-    return `<div class="step"><span class="label">Escrow</span><div><p>${esc(firstName(task.chosen?.helper))} says it's paid. The agent is checking for the biller's confirmation.</p></div></div>`;
+    return `<div class="step" data-part="escrow"><span class="label">Escrow</span><div><p>${esc(firstName(task.chosen?.helper))} says it's paid. The agent is checking for the biller's confirmation.</p></div></div>`;
   }
   if (task.state === "proposed" && task.settleableAt) {
-    return `<div class="step"><span class="label">Escrow</span><div><p>Release proposed. <span data-until="${esc(task.settleableAt)}"></span></p><p class="why">Either side can object during the waiting time.</p></div></div>`;
+    return `<div class="step" data-part="escrow"><span class="label">Escrow</span><div><p>Release proposed. <span data-until="${esc(task.settleableAt)}"></span></p><p class="why">Either side can object during the waiting time.</p></div></div>`;
   }
   if (task.state === "funded") {
-    return `<div class="step"><span class="label">Escrow</span><div><p>The money is waiting in escrow until ${esc(firstName(task.chosen?.helper))} pays the bill.</p></div></div>`;
+    return `<div class="step" data-part="escrow"><span class="label">Escrow</span><div><p>The money is waiting in escrow until ${esc(firstName(task.chosen?.helper))} pays the bill.</p></div></div>`;
   }
   return "";
 }
@@ -280,7 +280,7 @@ function settleBlock(task) {
 function taskCard(task) {
   const held = task.state === "held";
   return `
-  <article class="card task ${held ? "held" : ""}">
+  <article class="card task ${held ? "held" : ""}" data-task="${esc(task.id)}" data-title="${esc(task.title)}" data-state="${esc(task.state)}">
     <div class="title-row">
       <h3>${esc(task.title)}</h3>
       <span class="pill ${held ? "amber" : ""}">${esc(STATE[task.state] ?? task.state)}</span>
@@ -289,8 +289,8 @@ function taskCard(task) {
     </div>
     <p class="meta">${esc(task.category)} · fee up to ${esc(money(task.maxFee))} · due ${esc(day(task.deadline))} · ${task.runtime === "phone" ? "from a user's runtime" : "demo runtime, no phone"} · <span class="mono">${esc(short(task.id))}</span></p>
     <div class="steps">
-      <div class="step"><span class="label">Bids</span><div>${bidsBlock(task)}</div></div>
-      ${task.chosen ? `<div class="step"><span class="label">Choice</span><div><p><b>${esc(task.chosen.helper)}</b> at ${esc(money(task.chosen.fee))}</p><p class="why">${esc(task.chosen.reason)}</p></div></div>` : ""}
+      <div class="step" data-part="bids"><span class="label">Bids</span><div>${bidsBlock(task)}</div></div>
+      ${task.chosen ? `<div class="step" data-part="choice"><span class="label">Choice</span><div><p><b>${esc(task.chosen.helper)}</b> at ${esc(money(task.chosen.fee))}</p><p class="why">${esc(task.chosen.reason)}</p></div></div>` : ""}
       ${fundingBlock(task)}
       ${settleBlock(task)}
     </div>
@@ -347,7 +347,7 @@ async function loadConsole() {
       return;
     }
     setHTML(list, jobs.map((j) => `
-      <article class="card job">
+      <article class="card job" data-task="${esc(j.taskId)}" data-state="${esc(j.state)}">
         <div>
           <h3>${esc(j.title)}</h3>
           <p>Reference <span class="mono">${esc(j.reference)}</span> · fee ${esc(money(j.fee))} · due ${esc(day(j.deadline))}</p>
@@ -372,7 +372,7 @@ function entryRow(e) {
   if (e.tx && e.rail) links.push(link(txUrl(e.rail, e.tx), "transaction"));
   const decision = e.decision == null ? "" : (DECISION[e.decision] ?? firstName(e.decision));
   return `
-  <div class="entry">
+  <div class="entry" data-step="${esc(e.step)}">
     <div>
       <div class="seq">#${esc(e.sequence ?? "")}</div>
       <div class="when">${esc(when(e.consensusAt ?? e.at, true))}</div>

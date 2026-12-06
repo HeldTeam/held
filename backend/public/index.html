@@ -41,7 +41,7 @@
       <label for="check-name">Check any name</label>
       <div class="row">
         <input id="check-name" name="name" placeholder="jo.heldapp.eth" autocomplete="off" autocapitalize="none" spellcheck="false">
-        <button type="submit">Check</button>
+        <button type="submit" data-action="check">Check</button>
       </div>
       <div id="check-result"></div>
     </form>
@@ -53,9 +53,9 @@
       <p>A task shows a helper only what the job needs. The agent chooses a bid, decides whether to fund it from a live price, and the user's vault checks the limits again on-chain. Then the money waits in escrow.</p>
     </div>
     <div class="actions">
-      <button id="run-sepolia" class="primary">Run a demo task · helper paid on Ethereum</button>
-      <button id="run-hedera" class="primary">Run a demo task · helper paid on Hedera</button>
-      <button id="advance" class="quiet" title="Moves the runtime's clock forward, so a bill due later comes due.">Demo clock: a day passes</button>
+      <button id="run-sepolia" class="primary" data-action="run-sepolia">Run a demo task · helper paid on Ethereum</button>
+      <button id="run-hedera" class="primary" data-action="run-hedera">Run a demo task · helper paid on Hedera</button>
+      <button id="advance" class="quiet" data-action="advance" title="Moves the runtime's clock forward, so a bill due later comes due.">Demo clock: a day passes</button>
     </div>
     <p id="action-note" class="note" hidden></p>
     <div id="task-list" class="stack"><div class="card skeleton">Loading tasks…</div></div>

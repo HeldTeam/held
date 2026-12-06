@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HELD · Voice-over studio</title>
+<link rel="icon" href="data:,">
+<style>
+  /* The board's palette: paper tones, one quiet green, amber for anything that needs a person. */
+  :root {
+    --paper: #f4f1ea; --card: #fffdf8; --ink: #1e2925; --soft: #5f6b65; --faint: #98a19c; --line: #e3ded3;
+    --sage: #3c6657; --sage-wash: #e1ebe5; --amber: #8a5f17; --amber-wash: #f4ead5; --on-sage: #ffffff;
+    --serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #111413; --card: #1a1e1c; --ink: #eceeea; --soft: #9da8a2; --faint: #6c7671; --line: #2a302d;
+      --sage: #8fc3ae; --sage-wash: #1f2d27; --amber: #ddb770; --amber-wash: #2e2617; --on-sage: #0f1a16;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .top { display: flex; align-items: center; gap: 20px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex: none; }
+  .mark { font: 600 14px/1 var(--sans); letter-spacing: 0.22em; color: var(--sage); }
+  .tag { font-size: 13px; color: var(--soft); padding-left: 12px; margin-left: 12px; border-left: 1px solid var(--line); }
+  .summary { margin-left: auto; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .actions { display: flex; gap: 8px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); cursor: pointer; text-decoration: none; color: var(--ink); font-size: 14px; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--sage); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.primary { background: var(--sage); border-color: var(--sage); color: var(--on-sage); font-weight: 600; }
+  .btn.quiet { border-color: transparent; background: transparent; color: var(--soft); }
+  .btn.quiet:hover:not(:disabled) { color: var(--ink); border-color: var(--line); }
+  .btn kbd { font: 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.6; }
+  .btn .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+
+  .notice { flex: none; padding: 9px 22px; background: var(--amber-wash); color: var(--amber); font-size: 13.5px; border-bottom: 1px solid var(--line); }
+  .notice p { margin: 2px 0; }
+  .notice pre { margin: 6px 0 2px; font: 12px/1.45 var(--mono); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+  .notice button, .notice a { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-left: 8px; }
+
+  .studio { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) minmax(340px, 31vw); }
+
+  .rail { border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 8px; }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail button { width: 100%; display: grid; grid-template-columns: 24px 1fr auto 10px; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+  .rail button:hover { background: var(--sage-wash); }
+  .rail button[aria-current="true"] { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .rail .num { font: 12px/1 var(--mono); color: var(--faint); }
+  .rail .name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail .len { font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .state { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--faint); }
+  .state.fits { background: var(--sage); border-color: var(--sage); }
+  .state.long { background: var(--amber); border-color: var(--amber); }
+  .legend { margin: 14px 10px 4px; font-size: 12px; color: var(--soft); display: grid; gap: 5px; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+
+  .stage { min-width: 0; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; }
+  .stage > * { width: 100%; max-width: calc((100vh - 310px) * 16 / 9); min-width: min(100%, 420px); }
+  .screen { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .screen video { width: 100%; height: 100%; display: block; }
+  .count { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(14, 20, 18, 0.62); color: #fff; font: 600 clamp(64px, 12vw, 140px)/1 var(--serif); }
+  .rec { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 11px 6px 9px; border-radius: 99px; background: rgba(14, 20, 18, 0.78); color: #f3d79c; font: 600 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .rec i { width: 9px; height: 9px; border-radius: 50%; background: #e8b04a; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .rec i { animation: none; } }
+
+  .time { margin-top: 14px; }
+  .bar { position: relative; height: 8px; border-radius: 99px; background: var(--line); overflow: visible; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: var(--sage); }
+  .bar.over i { background: var(--amber); }
+  .bar b { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--ink); border-radius: 2px; }
+  .timetext { display: flex; justify-content: space-between; margin-top: 7px; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .timetext .over { color: var(--amber); font-weight: 600; }
+
+  .transport { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .transport .push { margin-left: auto; }
+  .microw { margin-top: 14px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--soft); }
+  .microw select { height: 32px; max-width: 260px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); padding: 0 8px; font-size: 13px; }
+  .level { flex: 1; max-width: 220px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .level i { display: block; height: 100%; width: 0; background: var(--sage); }
+  .level.hot i { background: var(--amber); }
+  .keys { margin: 12px 0 0; font-size: 12.5px; color: var(--faint); }
+  .keys kbd { font: 11px/1 var(--mono); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--soft); }
+
+  .script { border-left: 1px solid var(--line); overflow-y: auto; padding: 22px 26px 30px; background: var(--card); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+  .badge { padding: 3px 8px; border-radius: 99px; background: var(--sage-wash); color: var(--sage); letter-spacing: 0.06em; font-weight: 600; font-size: 11px; }
+  .step { margin-left: auto; display: flex; gap: 2px; }
+  .step .btn { height: 30px; padding: 0 10px; font-size: 16px; letter-spacing: 0; }
+  .badge.replay, .badge.model { background: var(--amber-wash); color: var(--amber); }
+  .script h1 { font: 500 26px/1.2 var(--serif); margin: 8px 0 14px; }
+  .label { font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); margin: 18px 0 6px; }
+  .screen-note { margin: 0; color: var(--soft); font-size: 14px; }
+  .say { margin: 0; font: 22px/1.55 var(--serif); }
+  .say .w { border-radius: 4px; }
+  .say .w.said { color: var(--soft); }
+  .say .w.now { background: var(--sage-wash); box-shadow: 0 0 0 3px var(--sage-wash); }
+  .say .opt { color: var(--soft); font-style: italic; }
+  .budget { margin: 12px 0 0; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .names { margin: 6px 0 0; font-size: 13px; color: var(--soft); }
+  .take { margin-top: 20px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-size: 14px; }
+  .take strong { font-weight: 600; }
+  .take.long { border-color: var(--amber); background: var(--amber-wash); color: var(--amber); }
+  .take p { margin: 0 0 6px; }
+  .take p:last-child { margin-bottom: 0; }
+  .take code, .take .path { font: 12.5px/1.4 var(--mono); word-break: break-all; }
+  .take .sub { color: var(--soft); font-size: 13px; }
+  .take .btn { height: 30px; margin-top: 6px; padding: 0 10px; font-size: 13px; background: transparent; }
+  .take.long .sub { color: inherit; }
+
+  @media (max-width: 1080px) {
+    body { height: auto; }
+    .studio { grid-template-columns: 1fr; }
+    .rail { border-right: 0; border-bottom: 1px solid var(--line); }
+    .rail ol { display: flex; overflow-x: auto; gap: 4px; }
+    .rail button { width: auto; grid-template-columns: auto auto 10px; }
+    .rail .len, .legend { display: none; }
+    .stage > * { max-width: none; }
+    .script { border-left: 0; border-top: 1px solid var(--line); }
+    .summary { display: none; }
+  }
+</style>
+</head>
+<body data-mode="idle">
+
+<header class="top">
+  <div><span class="mark">HELD</span><span class="tag">Voice-over studio</span></div>
+  <div class="summary" id="summary"></div>
+  <div class="actions">
+    <a class="btn" id="watch" href="/video" target="_blank" rel="noopener">Watch the video</a>
+    <button class="btn primary" id="build" data-action="build">Build the video</button>
+  </div>
+</header>
+
+<div class="notice" id="notice" hidden></div>
+
+<main class="studio">
+  <nav class="rail" aria-label="Scenes">
+    <ol id="scenes"></ol>
+    <div class="legend">
+      <span><i class="state"></i>No take yet</span>
+      <span><i class="state fits"></i>Take fits the scene</span>
+      <span><i class="state long"></i>Take runs past the scene</span>
+    </div>
+  </nav>
+
+  <section class="stage" aria-label="Scene">
+    <div class="screen">
+      <video id="video" muted playsinline preload="auto"></video>
+      <div class="count" id="count" hidden></div>
+      <div class="rec" id="rec" hidden><i></i>Recording</div>
+    </div>
+
+    <div class="time">
+      <div class="bar" id="bar"><i id="fill"></i><b id="mark" hidden title="Where your take ends"></b></div>
+      <div class="timetext"><span id="elapsed">0.0 s</span><span id="room"></span></div>
+    </div>
+
+    <div class="transport">
+      <button class="btn" id="play" data-action="play">Play scene <kbd>Space</kbd></button>
+      <button class="btn" id="review" data-action="review">Play with my take</button>
+      <button class="btn primary" id="record" data-action="record"><span class="dot"></span><span id="record-label">Record</span> <kbd>R</kbd></button>
+      <button class="btn quiet" id="discard" data-action="discard" hidden>Discard <kbd>Esc</kbd></button>
+    </div>
+
+    <div class="microw">
+      <button class="btn" id="mic-on" data-action="mic">Turn on the microphone</button>
+      <select id="mic-pick" aria-label="Microphone" hidden></select>
+      <div class="level" id="level" hidden aria-hidden="true"><i></i></div>
+      <span id="mic-note"></span>
+    </div>
+    <p class="keys"><kbd>Space</kbd> plays or stops · <kbd>R</kbd> records, then stops and saves · <kbd>Esc</kbd> discards · <kbd>↑</kbd> <kbd>↓</kbd> change scene. The picture is always silent here, so the microphone only hears you.</p>
+  </section>
+
+  <aside class="script" aria-label="Script" aria-live="off">
+    <div class="eyebrow">
+      <span id="s-num"></span><span class="badge" id="s-source"></span>
+      <span class="step">
+        <button class="btn quiet" id="prev" data-action="prev" aria-label="Previous scene" title="Previous scene (↑)">←</button>
+        <button class="btn quiet" id="next" data-action="next" aria-label="Next scene" title="Next scene (↓)">→</button>
+      </span>
+    </div>
+    <h1 id="s-title"></h1>
+    <div class="label">On screen</div>
+    <p class="screen-note" id="s-screen"></p>
+    <div class="label">Say</div>
+    <p class="say" id="s-say"></p>
+    <p class="budget" id="s-budget"></p>
+    <p class="names" id="s-names"></p>
+    <div class="take" id="s-take"></div>
+  </aside>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const video = $("#video");
+const audio = new Audio();
+audio.preload = "auto";
+
+let S = null;            // what the server says: scenes, times, takes
+let cur = 0;             // index of the scene on screen
+let mode = "idle";       // idle | playing | countdown | recording | saving | building
+let withTake = false;    // playing with the recorded take
+let t0 = 0, overAt = 0, raf = 0, saidCount = -1, countTimer = 0;
+let mic = null;          // { stream, ctx, analyser, data }
+let recorder = null, chunks = [], keep = true;
+let unsaved = null;      // { n, blob, error } when a save failed
+let buildLog = null;     // output of a failed build
+let flash = "";          // one line about what just happened to a take
+
+const scene = () => S.scenes[cur];
+const sec = (x) => `${x.toFixed(1)} s`;
+const clock = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+const title = (slug) => { const t = slug.replace(/-/g, " "); return t[0].toUpperCase() + t.slice(1); };
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const remember = (k, v) => { try { v === undefined ? null : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
+
+async function api(path, init) {
+  const res = await fetch(path, init);
+  const data = await res.json().catch(() => ({ error: `The studio answered ${res.status}.` }));
+  if (!res.ok) throw new Error(data.error ?? `The studio answered ${res.status}.`);
+  return data;
+}
+
+// ---------------------------------------------------------------- drawing
+
+function adopt(state) {
+  const firstTime = !S;
+  const builtBefore = S?.builtAt;
+  S = state;
+  if (S.error) { paintNotice(); return; }
+  if (firstTime || builtBefore !== S.builtAt) video.src = `/video?v=${Math.round(S.builtAt)}`;
+  if (firstTime) {
+    const want = Number(location.hash.slice(1));
+    const at = S.scenes.findIndex((s) => s.n === want);
+    cur = at >= 0 ? at : Math.max(0, S.scenes.findIndex((s) => !s.take));
+  }
+  paintAll();
+  if (firstTime || builtBefore !== S.builtAt) cue();
+}
+
+function paintAll() { paintRail(); paintScript(); paintNotice(); paintControls(); drawBar(0); }
+
+function paintRail() {
+  const list = $("#scenes");
+  list.replaceChildren(...S.scenes.map((s, i) => {
+    const li = el("li");
+    const b = el("button");
+    b.dataset.scene = String(i);
+    if (i === cur) b.setAttribute("aria-current", "true");
+    const fit = !s.take ? "" : s.duration !== null && s.take.seconds > s.duration + 0.15 ? "long" : "fits";
+    b.title = !s.take ? "No take yet" : fit === "long" ? "The take is longer than the scene" : "The take fits";
+    b.append(el("span", "num", String(s.n).padStart(2, "0")), el("span", "name", title(s.slug)),
+      el("span", "len", s.duration === null ? "" : sec(s.duration)), el("i", `state ${fit}`));
+    li.append(b);
+    return li;
+  }));
+  const done = S.scenes.filter((s) => s.take).length;
+  $("#summary").textContent = `${done} of ${S.scenes.length} scenes recorded · the video is ${clock(S.total)}`;
+}
+
+function paintScript() {
+  const s = scene();
+  $("#s-num").textContent = `Scene ${s.n} of ${S.scenes.length}`;
+  const src = $("#s-source");
+  src.className = `badge ${s.source}`;
+  src.textContent = { live: "Live", replay: "Replay", model: "Model", card: "Title card" }[s.source] ?? s.source;
+  $("#s-title").textContent = title(s.slug);
+  $("#s-screen").textContent = s.screen;
+
+  // The words, one span each, so they can dim at speaking pace. Sentences in [brackets] are optional and are not paced.
+  const say = $("#s-say");
+  say.replaceChildren();
+  let k = 0;
+  for (const piece of s.say.split(/(\[[^\]]*\])/)) {
+    if (!piece.trim()) continue;
+    if (piece.startsWith("[")) { say.append(el("span", "opt", piece), " "); continue; }
+    for (const word of piece.trim().split(/\s+/)) { const w = el("span", "w", word); w.dataset.i = String(k++); say.append(w, " "); }
+  }
+  saidCount = -1;
+
+  const room = s.duration === null ? "" : ` · the scene is ${sec(s.duration)}`;
+  $("#s-budget").textContent = `${s.words} words · about ${sec(s.speakSeconds)} at ${S.wordsPerSecond} words a second${room}`;
+  $("#s-names").textContent = s.sponsors?.length ? `Names in this scene: ${s.sponsors.join(", ")}` : "";
+  paintTake();
+}
+
+function paintTake() {
+  const s = scene();
+  const box = $("#s-take");
+  box.className = "take";
+  box.replaceChildren();
+  const p = (cls, ...parts) => { const n = el("p", cls); n.append(...parts); box.append(n); return n; };
+  if (flash) p("sub", flash);
+  if (s.start === null) { p("", "This scene is not in the built video yet. Build the video first, then record it here."); return; }
+  if (!s.take) {
+    p("", el("strong", "", "No take yet."));
+    p("sub", "Press Record and read against the picture. What you say 5 seconds in plays 5 seconds into this scene. The words dim at speaking pace: keep up with them and the take fits.");
+    return;
+  }
+  const spare = s.duration - s.take.seconds;
+  if (spare < -0.15) {
+    box.classList.add("long");
+    p("", el("strong", "", `The take is ${sec(s.take.seconds)}, ${sec(-spare)} longer than the scene.`));
+    const how = p("sub", "Record it again a little faster, or stretch the scene to fit it: ");
+    how.append(el("code", "", `node record.mjs --scene ${s.n}`), ", then build.");
+  } else {
+    p("", el("strong", "", `Take saved: ${sec(s.take.seconds)}`), spare >= 0.05 ? `, with ${sec(spare)} to spare.` : ", a tight fit.");
+  }
+  p("sub", el("span", "path", `video/${s.take.file}`));
+  p("sub", s.take.inVideo ? "This take is in the built video." : "Not in the video yet. Build the video to lay it in.");
+  const rm = el("button", "btn", "Remove take");
+  rm.id = "remove"; rm.dataset.action = "remove"; rm.title = "Moves the take to vo/takes. Nothing is deleted.";
+  box.append(rm);
+}
+
+function paintNotice() {
+  const box = $("#notice");
+  box.replaceChildren();
+  const line = (text) => { const n = el("p", "", text); box.append(n); return n; };
+  if (S?.error) line(S.error);
+  if (unsaved) {
+    const n = line(`Scene ${unsaved.n} was not saved: ${unsaved.error}`);
+    const again = el("button", "", "Try again"); again.dataset.action = "retry";
+    const dl = el("a", "", "Download the recording"); dl.href = URL.createObjectURL(unsaved.blob); dl.download = `scene-${unsaved.n}.${/mp4/.test(unsaved.blob.type) ? "m4a" : "webm"}`;
+    n.append(again, dl);
+  }
+  if (buildLog) { line("The build did not finish cleanly:"); box.append(el("pre", "", buildLog)); }
+  if (S && !S.error) {
+    if (S.fullTake && S.scenes.some((s) => s.take)) line(`${S.fullTake} and scene takes both exist, and the build lays both. Move one of them out of vo/.`);
+    if (S.partsChanged) line("A scene's picture was re-recorded after this video was built. Build the video to see it here.");
+    if (S.notInVideo.length && mode !== "building") line(`The voice for ${S.notInVideo.length === 1 ? "scene" : "scenes"} ${S.notInVideo.join(", ")} changed after the last build. Build the video to bring it up to date.`);
+  }
+  box.hidden = !box.childElementCount;
+}
+
+function paintControls() {
+  document.body.dataset.mode = mode;
+  if (!S || S.error) { for (const b of document.querySelectorAll(".transport .btn, #build")) b.disabled = true; return; }
+  const s = scene();
+  const idle = mode === "idle";
+  const playable = s.start !== null;
+  const play = $("#play"), review = $("#review"), record = $("#record");
+  play.firstChild.textContent = mode === "playing" && !withTake ? "Stop " : "Play scene ";
+  play.disabled = !playable || !(idle || (mode === "playing" && !withTake));
+  review.textContent = mode === "playing" && withTake ? "Stop" : "Play with my take";
+  review.disabled = !playable || !s.take || !(idle || (mode === "playing" && withTake));
+  $("#record-label").textContent = { countdown: "Cancel", recording: "Stop and save", saving: "Saving…" }[mode] ?? (s.take ? "Record again" : "Record");
+  record.disabled = !playable || !(idle || mode === "countdown" || mode === "recording");
+  $("#discard").hidden = mode !== "recording";
+  const rm = $("#remove");
+  if (rm) rm.disabled = !idle;
+  const canStep = idle || mode === "playing";
+  $("#prev").disabled = !canStep || cur <= 0;
+  $("#next").disabled = !canStep || cur >= S.scenes.length - 1;
+  $("#build").disabled = !idle;
+  $("#build").textContent = mode === "building" ? "Building… about a minute" : "Build the video";
+  $("#rec").hidden = mode !== "recording";
+  $("#count").hidden = mode !== "countdown";
+  for (const b of document.querySelectorAll("#scenes button")) b.disabled = !idle && mode !== "playing";
+}
+
+function drawBar(elapsed) {
+  const s = scene();
+  if (!s || s.duration === null) return;
+  const over = elapsed - s.duration;
+  $("#fill").style.width = `${Math.min(100, (elapsed / s.duration) * 100)}%`;
+  $("#bar").classList.toggle("over", over > 0.15);
+  $("#elapsed").textContent = sec(Math.max(0, elapsed));
+  const room = $("#room");
+  room.className = over > 0.15 ? "over" : "";
+  room.textContent = over > 0.15 ? `${sec(over)} over the scene` : `the scene is ${sec(s.duration)}`;
+  const mark = $("#mark");
+  const shown = Boolean(s.take) && s.take.seconds <= s.duration;
+  mark.hidden = !shown;
+  if (shown) mark.style.left = `calc(${(s.take.seconds / s.duration) * 100}% - 1px)`;
+}
+
+function pace(elapsed) {
+  const n = Math.floor(Math.max(0, elapsed - 0.25) * S.wordsPerSecond);
+  if (n === saidCount) return;
+  saidCount = n;
+  for (const w of document.querySelectorAll("#s-say .w")) {
+    const i = Number(w.dataset.i);
+    w.classList.toggle("said", i < n);
+    w.classList.toggle("now", i === n && elapsed >= 0);
+  }
+}
+
+// ---------------------------------------------------------------- playing
+
+/** Shows the scene's first frame, paused. */
+function cue() {
+  const s = scene();
+  if (!s || s.start === null) return;
+  video.pause();
+  video.currentTime = s.start + 0.02;   // just inside the scene, never the last frame of the one before
+}
+
+function select(i) {
+  if (!S || S.error || i < 0 || i >= S.scenes.length) return;
+  halt();
+  cur = i;
+  flash = "";
+  try { history.replaceState(null, "", `#${scene().n}`); } catch {}
+  paintAll();
+  cue();
+  document.querySelector(`#scenes button[data-scene="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function halt() {
+  cancelAnimationFrame(raf);
+  clearTimeout(countTimer);
+  video.pause();
+  audio.pause();
+  if (mode === "playing" || mode === "countdown") mode = "idle";
+  pace(-1);
+}
+
+async function play(take) {
+  const s = scene();
+  halt();
+  withTake = take && Boolean(s.take);
+  mode = "playing";
+  overAt = 0;
+  paintControls();
+  video.currentTime = s.start + 0.02;
+  if (withTake) { audio.src = `/take/${s.n}?v=${Math.round(s.take.savedAt)}`; audio.currentTime = 0; }
+  try {
+    await video.play();
+    if (withTake) await audio.play();
+  } catch { /* stopped before it began */ }
+  if (mode !== "playing") return;
+  raf = requestAnimationFrame(tick);
+}
+
+function stopPlay() {
+  halt();
+  mode = "idle";
+  paintControls();
+  cue();
+  drawBar(0);
+}
+
+function tick() {
+  const s = scene();
+  const now = performance.now();
+  if (!video.paused && video.currentTime >= s.end - 0.04) video.pause();
+  const pictureDone = video.currentTime >= s.end - 0.05 || video.ended;
+  let elapsed;
+  if (mode === "recording") elapsed = (now - t0) / 1000;
+  else if (pictureDone) { overAt ||= now; elapsed = s.duration + (now - overAt) / 1000; }
+  else elapsed = video.currentTime - s.start;
+  drawBar(elapsed);
+  pace(elapsed);
+  if (mode === "playing" && pictureDone && !(withTake && !audio.paused && !audio.ended)) return stopPlay();
+  if (mode === "recording" && elapsed > s.duration + 20) return stopRecording(true);   // nobody is that far over on purpose
+  raf = requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- the microphone
+
+async function openMic(deviceId) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser cannot record here. Open the studio at http://localhost in Chrome or Safari.");
+  if (mic) { mic.stream.getTracks().forEach((t) => t.stop()); mic.ctx.close(); mic = null; }
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { deviceId: deviceId ? { exact: deviceId } : undefined, channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true },
+  });
+  const ctx = new AudioContext();
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  mic = { stream, ctx, analyser, data: new Float32Array(analyser.fftSize) };
+
+  const inputs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+  const using = stream.getAudioTracks()[0].getSettings().deviceId;
+  const pick = $("#mic-pick");
+  pick.replaceChildren(...inputs.map((d, i) => { const o = el("option", "", d.label || `Microphone ${i + 1}`); o.value = d.deviceId; o.selected = d.deviceId === using; return o; }));
+  pick.hidden = false;
+  $("#level").hidden = false;
+  $("#mic-on").hidden = true;
+  $("#mic-note").textContent = "";
+  remember("held-studio-mic", using ?? "");
+  if (!metering) { metering = true; requestAnimationFrame(meter); }
+}
+
+async function ensureMic() {
+  if (mic && mic.stream.active) return true;
+  try {
+    const saved = remember("held-studio-mic");
+    try { await openMic(saved || undefined); } catch (err) { if (!saved || err.name === "NotAllowedError") throw err; await openMic(); }
+    return true;
+  } catch (err) {
+    $("#mic-note").textContent = err.name === "NotAllowedError" ? "The browser refused the microphone. Allow it for localhost in the address bar, then try again."
+      : err.name === "NotFoundError" ? "No microphone was found." : String(err.message ?? err);
+    return false;
+  }
+}
+
+let metering = false;
+function meter() {
+  if (!mic) { metering = false; return; }
+  mic.analyser.getFloatTimeDomainData(mic.data);
+  let peak = 0;
+  for (const v of mic.data) peak = Math.max(peak, Math.abs(v));
+  const bar = $("#level");
+  bar.firstElementChild.style.width = `${Math.min(100, Math.sqrt(peak) * 100)}%`;
+  bar.classList.toggle("hot", peak > 0.9);
+  requestAnimationFrame(meter);
+}
+
+// ---------------------------------------------------------------- recording
+
+async function record() {
+  const s = scene();
+  halt();
+  flash = "";
+  mode = "countdown";                  // taken straight away, so a second press cannot start a second recording
+  $("#count").textContent = "";
+  paintControls();
+  if (!(await ensureMic())) { if (mode === "countdown") { mode = "idle"; paintControls(); } return; }
+  if (mode !== "countdown" || scene() !== s) return;
+  paintTake();
+  drawBar(0);
+  video.currentTime = s.start + 0.02;
+  const count = $("#count");
+  for (const n of [3, 2, 1]) {
+    count.textContent = String(n);
+    await new Promise((r) => { countTimer = setTimeout(r, 800); });
+    if (mode !== "countdown" || scene() !== s) return;   // cancelled
+  }
+  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported(m));
+  recorder = new MediaRecorder(mic.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 192000 });
+  chunks = [];
+  keep = true;
+  recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: recorder.mimeType || type || "audio/webm" });
+    recorder = null;
+    if (keep) save(s, blob); else { mode = "idle"; flash = "That take was discarded."; paintAll(); cue(); }
+  };
+  try { await video.play(); } catch {}
+  // The recording starts with the picture, so a word said at 5 seconds lands at 5 seconds of the scene.
+  recorder.start(250);
+  t0 = performance.now();
+  mode = "recording";
+  paintControls();
+  raf = requestAnimationFrame(tick);
+}
+
+function stopRecording(save = true) {
+  if (!recorder || recorder.state === "inactive") return;
+  keep = save;
+  cancelAnimationFrame(raf);
+  video.pause();
+  mode = "saving";
+  paintControls();
+  recorder.stop();
+}
+
+async function save(s, blob) {
+  mode = "saving";
+  paintControls();
+  try {
+    const done = await api(`/api/take/${s.n}`, { method: "PUT", headers: { "content-type": blob.type || "audio/webm" }, body: blob });
+    unsaved = null;
+    flash = done.kept.length ? `Saved. The take before it was moved to video/${done.kept[0]}.` : "Saved.";
+    mode = "idle";
+    adopt(done.state);
+  } catch (err) {
+    unsaved = { n: s.n, blob, error: String(err.message ?? err) };
+    mode = "idle";
+    paintAll();
+  }
+  cue();
+  pace(-1);
+}
+
+async function removeTake() {
+  const s = scene();
+  halt();
+  try {
+    const done = await api(`/api/take/${s.n}`, { method: "DELETE" });
+    flash = done.kept.length ? `Removed. It is kept at video/${done.kept[0]}.` : "";
+    adopt(done.state);
+  } catch (err) { flash = String(err.message ?? err); paintTake(); }
+}
+
+async function build() {
+  halt();
+  mode = "building";
+  buildLog = null;
+  paintControls();
+  paintNotice();
+  try {
+    const done = await api("/api/build", { method: "POST" });
+    buildLog = done.ok ? null : done.output;
+    mode = "idle";
+    adopt(done.state);
+  } catch (err) {
+    buildLog = String(err.message ?? err);
+    mode = "idle";
+    paintAll();
+  }
+}
+
+// ---------------------------------------------------------------- input
+
+const actions = {
+  play: () => (mode === "playing" ? stopPlay() : play(false)),
+  review: () => (mode === "playing" ? stopPlay() : play(true)),
+  record: () => {
+    if (mode === "recording") stopRecording(true);
+    else if (mode === "countdown") { halt(); paintControls(); cue(); }
+    else if (mode === "idle") record();
+  },
+  discard: () => stopRecording(false),
+  remove: () => { if (mode === "idle") removeTake(); },
+  prev: () => select(cur - 1),
+  next: () => select(cur + 1),
+  build,
+  mic: () => ensureMic(),
+  retry: () => { if (unsaved) save(S.scenes.find((s) => s.n === unsaved.n), unsaved.blob); },
+};
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.dataset.scene !== undefined) select(Number(b.dataset.scene));
+  else actions[b.dataset.action]?.();
+});
+
+$("#mic-pick").addEventListener("change", async (e) => {
+  if (mode === "recording" || mode === "countdown") return;
+  try { await openMic(e.target.value); } catch (err) { $("#mic-note").textContent = String(err.message ?? err); }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("select, input, textarea") || !S || S.error) return;
+  const k = e.key;
+  if (k === " ") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (mode === "recording") stopRecording(true);
+    else if (mode === "playing") stopPlay();
+    else if (mode === "idle") play(Boolean(scene().take));
+  } else if (k === "r" || k === "R") { if (!e.repeat) actions.record(); }
+  else if (k === "Escape") { if (mode === "recording") stopRecording(false); else if (mode === "countdown") actions.record(); else if (mode === "playing") stopPlay(); }
+  else if (k === "ArrowDown" || k === "ArrowUp") { e.preventDefault(); if (mode === "idle" || mode === "playing") select(cur + (k === "ArrowDown" ? 1 : -1)); }
+});
+// Space on a focused button would also press that button when the key comes up.
+document.addEventListener("keyup", (e) => { if (e.key === " " && !e.target.closest("select, input, textarea")) e.preventDefault(); });
+
+window.addEventListener("beforeunload", (e) => { if (mode === "recording" || mode === "saving" || unsaved) { e.preventDefault(); e.returnValue = ""; } });
+
+api("/api/state").then(adopt).catch((err) => { S = { error: String(err.message ?? err) }; paintNotice(); paintControls(); });
+</script>
+</body>
+</html>

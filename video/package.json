@@ -1,0 +1,16 @@
+{
+  "name": "held-video",
+  "private": true,
+  "type": "module",
+  "description": "The demo video, recorded by code: Playwright drives the live board, ffmpeg joins the parts.",
+  "scripts": {
+    "record": "node record.mjs",
+    "join": "node join.mjs",
+    "vo": "node vo.mjs",
+    "studio": "node studio.mjs",
+    "all": "node record.mjs --all && node join.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}
