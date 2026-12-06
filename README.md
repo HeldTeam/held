@@ -16,3 +16,4 @@ This repository is the team's entry for ETHGlobal Agentic Markets (3–10 Decemb
 ## AI tools
 
 - This README and decisions 35–39 in `.devdocs/kb/open-questions.md` were drafted with Claude Code, from the team's instructions.
+- The build plan and research notes in [.devdocs/plans](.devdocs/plans/README.md) were drafted with Claude Code and its research agents during the hackathon, from the team's instructions and decisions.
