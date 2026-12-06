@@ -28,6 +28,8 @@ type TaskRec = Task & {
   reportedAt?: number;
   confirmation?: { biller: string; amount: string; referenceMatches: boolean };
   resumeWithPhone?: boolean;
+  /** The server held this while the phone was off, so the user approves it by hand, in their own time. */
+  userDecides?: boolean;
   forced?: boolean;
   approvalRetries?: number;
   settleNoted?: boolean;
@@ -348,6 +350,7 @@ export class Runtime extends DurableObject<Env> {
       for (const t of held) {
         t.state = "chosen";
         t.resumeWithPhone = true;
+        t.userDecides = true;
         t.waits = 0;
         await this.saveTask(t);
       }
@@ -974,7 +977,9 @@ export class Runtime extends DurableObject<Env> {
         amount: fresh.amount, fee: fresh.chosen!.fee, swap: quoteText ? `Swap up to ${factsLog.maxIn} for ${fromUnits(shortfall)} USDC` : null,
         helper: cap(fresh.helperName!.split(".")[0]),
       },
-      expiresAt: new Date(Date.now() + timings(this.env).approvalTtl).toISOString(),
+      // A request the phone signs by itself is answered in seconds. One the user reads and taps gets
+      // ten minutes, so it is not asked again, decided again and logged again while they read.
+      expiresAt: new Date(Date.now() + (fresh.userDecides ? Math.max(timings(this.env).approvalTtl, 600_000) : timings(this.env).approvalTtl)).toISOString(),
     };
     fresh.approval = { request: req };
     fresh.resumeWithPhone = false;

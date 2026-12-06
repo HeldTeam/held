@@ -150,7 +150,7 @@ function agentRegistration(env: Env, origin: string) {
     type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
     name: `agent.${parentName(env)}`,
     description: "HELD: hires human helpers to pay essential bills when its person goes quiet, with money held in escrow.",
-    image: `${origin}/icon.png`,
+    image: `${origin}/icon.svg`,
     services: [
       { name: "A2A", endpoint: `${origin}/.well-known/agent-card.json`, version: "0.3.0" },
       { name: "ENS", endpoint: `agent.${parentName(env)}` },
