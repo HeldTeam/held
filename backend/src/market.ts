@@ -251,11 +251,11 @@ export class Market extends DurableObject<Env> {
     return next;
   }
 
-  /** Which contract deployment this object's code was built with: the phone vault's deploy time on each chain. */
-  async builtWith(): Promise<Record<string, string | null>> {
+  /** The Worker version this object is running, and the phone vault deploy times it was built with. */
+  async builtWith(): Promise<{ version: string | null; deployments: Record<string, string | null> }> {
     const out: Record<string, string | null> = {};
     for (const rail of ["sepolia", "hedera"] as Rail[]) out[rail] = deployments[rail]?.deployedAt ?? null;
-    return out;
+    return { version: this.env.CF_VERSION_METADATA?.id ?? null, deployments: out };
   }
 
   async chainMode(): Promise<"simulated" | "real"> {

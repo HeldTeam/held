@@ -15,6 +15,8 @@ export interface Env {
   LOG_TOPIC_ID: string;
   /** "1" runs with a simulated chain, fixture helpers and an in-memory log, for local development. */
   SIMULATE: string;
+  /** The Worker version this code belongs to. Set by Cloudflare (the version_metadata binding). */
+  CF_VERSION_METADATA?: { id: string; tag: string; timestamp: string };
 
   // Added by the Backend lane. All optional; the demo timings in shared/api.md apply when unset.
   /** "rules" skips Claude and decides by rule (tests). Anything else calls Claude. */

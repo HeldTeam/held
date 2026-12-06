@@ -206,8 +206,14 @@ export default {
           const cfg = await market.railConfig(rail);
           rails[rail] = cfg ? { chainId: cfg.chainId, escrow: cfg.escrow, vaults: cfg.vaults, usdc: cfg.usdc, explorer: explorer(rail) } : null;
         }
-        const builtWith = await market.builtWith().catch(() => null);
-        return json({ parent: parentName(env), rails, topicId: env.LOG_TOPIC_ID || null, simulated: simulate(env), chain: await market.chainMode().catch(() => "unavailable"), builtWith });
+        // After a deploy the market object runs the previous version for a few minutes. `live` says when it has caught up.
+        const built = await market.builtWith().catch(() => null);
+        const version = env.CF_VERSION_METADATA?.id ?? null;
+        return json({
+          parent: parentName(env), rails, topicId: env.LOG_TOPIC_ID || null, simulated: simulate(env),
+          chain: await market.chainMode().catch(() => "unavailable"),
+          build: { worker: version, market: built?.version ?? null, live: Boolean(built) && built?.version === version, deployments: built?.deployments ?? null },
+        });
       }
 
       // ---- helper agents
