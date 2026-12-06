@@ -19,7 +19,7 @@ The vaults count what they have spent per day and per week on-chain, and nothing
 | Sepolia, the phone's | $70.20, approved by the phone | $250 a day, $250 a week | 3 |
 | Hedera, the phone's | $34 by the server alone, then $62 approved by the phone | $250 a day and a week in total, $100 a day and a week by the server alone | 2 |
 
-The current vaults were deployed fresh on 6 December 2026 at 07:44 and 07:47 UTC and have not been used. When one is used up:
+The current vaults were deployed fresh on 6 December 2026 at 07:44 and 07:47 UTC. The Hedera one has not been used. The Sepolia one has been through one run, so it has two left, and it holds 40 test USDC again so the next run is $30.20 short and has to swap. When one is used up:
 
 ```sh
 contracts/script/fresh-phone-vault.sh hedera     # or: sepolia
@@ -86,6 +86,7 @@ Things to know while running it:
 | Nothing happens after **Yes, take over** | The Worker was redeployed in the last five minutes | Wait, then **Start over** |
 | The approval at step 4 does not happen | The phone's key is not on the vault: the vault was replaced after setup | **Start over** and set up again |
 | A task stays "reported" | The waiting time after a helper reports is 1 min before HELD weighs the evidence, then 2 or 5 min | Wait. The board shows the time it can settle |
+| `fresh-phone-vault.sh sepolia` stops at "funder puts 40000000 USDC units" | The Sepolia funder key holds 19 test USDC and a new vault takes 40. The rest has been paid out to Mira | Send some back first: `~/.foundry/bin/cast send 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238 "transfer(address,uint256)" 0x76B89f6c5607a456a8D8C519f5E110efe4E7710B 60000000 --mnemonic "$DEMO_MNEMONIC" --mnemonic-index 5 --rpc-url https://ethereum-sepolia-rpc.publicnode.com` |
 | An old "$8 to Telco" task at the top of the board | Left from a rehearsal. It was posted when no helper could take it | Leave it. It is an honest hold |
 
 ## The video
