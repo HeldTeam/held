@@ -178,6 +178,12 @@ abstract contract HeldVaultBase is IHeldVault {
     /// @dev Buy exactly `shortfall` USDC into this vault, spending at most `maxIn`; revert PriceAboveLimit otherwise.
     function _buyShortfall(uint256 shortfall, uint256 maxIn) internal virtual returns (uint256 spentIn);
 
+    /// @dev The P-256 check. The default uses the chain's precompile and falls back to Solidity.
+    /// A chain where calling the precompile's address is unsafe overrides this.
+    function _verifyP256(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view virtual returns (bool) {
+        return P256.verify(h, r, s, qx, qy);
+    }
+
     // ---------------------------------------------------------------- internals
 
     function _approvalDigest(TaskRequest calldata t) internal view returns (bytes32) {
@@ -209,7 +215,7 @@ abstract contract HeldVaultBase is IHeldVault {
         if (qx == bytes32(0) && qy == bytes32(0)) revert BadApproval();
         bytes32 r = bytes32(approval[0:32]);
         bytes32 s = bytes32(approval[32:64]);
-        if (!P256.verify(_approvalDigest(t), r, s, qx, qy)) revert BadApproval();
+        if (!_verifyP256(_approvalDigest(t), r, s, qx, qy)) revert BadApproval();
         unchecked {
             ++_nonce;
         }

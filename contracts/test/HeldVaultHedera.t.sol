@@ -241,10 +241,8 @@ contract HeldVaultHederaTest is Test {
 
     /// On Hedera a STATICCALL to 0x100 burns all the gas it is given (seen live, tx 0xf16e9910…), so
     /// OpenZeppelin's P256.verify never reaches its Solidity fallback. `INVALID` at 0x100 does the same here.
-    /// Skipped until HeldVaultBase gains a `_verifyP256` hook that HeldVaultHedera overrides with
-    /// P256.verifySolidity (patch: chain/hedera/p256-hook.patch). Remove the skip once it lands.
+    /// HeldVaultHedera overrides the base's `_verifyP256` with P256.verifySolidity, so 0x100 is never called.
     function test_phoneTier_survivesHederaPrecompileAddress() public {
-        vm.skip(true);
         vm.etch(address(0x100), hex"fe");
         uint256 pk = 0xA11CE5EC7E7;
         (uint256 x, uint256 y) = vm.publicKeyP256(pk);

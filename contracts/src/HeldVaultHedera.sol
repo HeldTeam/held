@@ -2,6 +2,7 @@
 pragma solidity 0.8.28;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
 import {HeldVaultBase} from "./HeldVaultBase.sol";
 
 /// @notice SaucerSwap V1 router (Uniswap V2 style), the two calls the vault uses.
@@ -100,6 +101,13 @@ contract HeldVaultHedera is HeldVaultBase {
         uint256 before = token.balanceOf(address(this));
         router.swapETHForExactTokens{value: value}(shortfall, path, address(this), block.timestamp + 300);
         if (token.balanceOf(address(this)) < before + shortfall) revert SwapShort();
+    }
+
+    /// @dev Hedera has no P-256 precompile, and a call to that address (0x100) uses up all the gas it
+    /// is given, so the usual "try the precompile, then fall back" never reaches the fallback.
+    /// The check here is done in Solidity only.
+    function _verifyP256(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view override returns (bool) {
+        return P256.verifySolidity(h, r, s, qx, qy);
     }
 
     function _path() internal view returns (address[] memory path) {

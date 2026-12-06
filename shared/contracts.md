@@ -149,7 +149,7 @@ The phone signs a 352-byte message: eleven 32-byte big-endian fields, in this or
 
 OpenZeppelin's `P256.verify` rejects a signature whose `s` is above half the curve order (checked in the v5.7.0 source). CryptoKit does not normalise. **The Worker replaces `s` with `n - s` when `s > n/2`** before sending. `n = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551`.
 
-Use `P256.verify`, never `P256.verifyNative`: Hedera has no precompile and needs the Solidity fallback.
+The base calls an internal `_verifyP256`, which is `P256.verify` by default (the chain's precompile, then the Solidity fallback). **The Hedera vault overrides it with `P256.verifySolidity`.** Hedera has no precompile, and a call to the precompile's address (`0x100`) uses up all the gas it is given there, so the fallback is never reached. Found live on 6 December 2026; see `chain/hedera/NOTES.md`.
 
 ### HeldVaultSepolia
 
