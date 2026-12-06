@@ -1,0 +1,13 @@
+{
+  "name": "held-chain-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hiero-ledger/sdk": "^2.91.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}

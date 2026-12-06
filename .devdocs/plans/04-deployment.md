@@ -101,13 +101,17 @@ One test mnemonic is generated at the start of the build and kept in a git-ignor
 
 | Index | Key | Used by |
 |---|---|---|
-| 0 | Deployer | Setup scripts on the Mac |
+| 0 | Funder | The main session: receives the founder's test funds and hands them out |
 | 1 | HELD's server key (the agent) | Worker: funds tasks, writes the task log, owns the agent's identity |
 | 2 | Settlement key | Worker |
 | 3 | HELD's fee address | Receives commission only |
 | 4 | Arbitrator placeholder | Unused in the demo |
 | 5, 6, 7 | Helpers `mira`, `sam`, `jo` | Worker (helper agents) |
 | 8 | Record writer for `held.record` | Worker |
+| 9 | Demo vault owner | Worker: stands in for the user's passkey and sets the phone's approval key at onboarding |
+| 10, 11, 12 | One deployer per build lane: contracts, names, Hedera | Setup scripts. Separate keys so two lanes never race on one account. |
+
+The addresses are in [shared/constants.json](../../shared/constants.json).
 
 Worker secrets: `ANTHROPIC_API_KEY`, `DEMO_MNEMONIC`. Worker variables: `PARENT_NAME`, `LOG_TOPIC_ID`, and the contents of `contracts/deployments/sepolia.json` and `contracts/deployments/hedera-testnet.json`. No helper address or endpoint is configured anywhere. They come from ENS.
 
