@@ -112,7 +112,8 @@ private struct ItemRow: View {
             if let helper { return "\(helper) is taking care of this." }
             return "I'm finding someone to take care of this."
         case "held":
-            return "Waiting for you. It's larger than I handle alone."
+            // The reason varies (over the limit for acting alone, or short of funds); it is on Activity.
+            return "Waiting for you."
         default:
             if item.kind == "reminder" { return "I'll remind you this evening." }
             if let due = Clock.date(item.dueAt) { return Clock.dueLine(due).prefix(1).uppercased() + Clock.dueLine(due).dropFirst() + "." }
