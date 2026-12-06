@@ -1,3 +1,4 @@
 node_modules/
 # The registration commit secret. Not a key, and spent once the name is registered.
 ens/register-state.json
+.wrangler/
