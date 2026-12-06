@@ -124,7 +124,7 @@ async function main() {
     { id: "meds", title: "Meds", kind: "reminder", critical: true, status: "open" },
     { id: "phone-bill", title: "Phone bill", kind: "bill", critical: true, category: "phone", biller: "Telco", amount: "64.20", reference: "TL-48213", dueAt: h(20), status: "open" },
     { id: "power-bill", title: "Power bill", kind: "bill", critical: true, category: "utilities", biller: "PowerCo", amount: "30.00", reference: "PC-7781", dueAt: h(44), status: "open" },
-    { id: "car-insurance", title: "Car insurance", kind: "bill", critical: true, category: "insurance", biller: "SafeDrive", amount: "120.00", reference: "SD-0042", dueAt: h(46), status: "open" },
+    { id: "car-insurance", title: "Car insurance", kind: "bill", critical: true, category: "insurance", biller: "SafeDrive", amount: "58.00", reference: "SD-0042", dueAt: h(46), status: "open" },
   ];
 
   console.log("\n1. Onboarding");
@@ -238,13 +238,16 @@ async function main() {
     "the held task re-decided on the phone tier",
   );
   check(true, "the held insurance is decided again on the phone tier");
-  const ask2 = feed.events.find((e) => e.type === "approval.request" && e.taskId === insPosted.taskId);
+  // The request follows the decision by a moment, so wait for it briefly rather than look once.
+  const ask2 = await feed
+    .wait((e) => e.type === "approval.request" && e.taskId === insPosted.taskId, "the phone is asked about the insurance", 15_000)
+    .catch(() => undefined);
   if (ask2) {
-    check(ask2.data.rail === "hedera" && ask2.data.amountUnits === "120000000", "the held insurance now asks the phone (hedera, 120.00)");
+    check(ask2.data.rail === "hedera" && ask2.data.amountUnits === "58000000", "the held insurance now asks the phone (hedera, 58.00)");
   } else {
     const w = (await call("GET", rt, undefined, token)).wallet.hedera;
     console.log(`  WARN no approval.request: ${back.data.reason ?? ""}`);
-    console.log(`       hedera phone caps per day/week ${w.caps.phone.perDay}/${w.caps.phone.perWeek}, spent ${w.spent.day}/${w.spent.week}; 124.00 does not fit`);
+    console.log(`       hedera phone caps per day/week ${w.caps.phone.perDay}/${w.caps.phone.perWeek}, spent ${w.spent.day}/${w.spent.week}; the insurance does not fit`);
   }
   beating = false;
   await beat2;

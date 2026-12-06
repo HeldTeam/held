@@ -135,7 +135,7 @@ struct WelcomeBackView: View {
     private func didLine(_ task: HeldTask) -> String {
         let fee = task.chosen.map { " for \(Money.show($0.fee))" } ?? ""
         switch task.state {
-        case "settled": return "The \(name(task)) is paid. \(helper(task)) has been paid\(fee)."
+        case "settled": return "The \(name(task)) is paid. \(helper(task)) did it\(fee) and has been paid."
         case "proposed": return "The \(name(task)) is paid. \(helper(task)) did it\(fee)."
         default: return "\(helper(task)) is paying the \(name(task))\(fee). The money is in escrow."
         }

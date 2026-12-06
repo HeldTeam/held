@@ -55,7 +55,7 @@ The video must be between two and four minutes, narrated by a person, recorded f
 
 | Time | Screen | What happens | What it shows |
 |---|---|---|---|
-| 0:00 | iPhone: Home | A Normal day. Four items: meds, phone bill ($64.20, due tomorrow), power bill ($30), car insurance ($120). | The person and the problem. Reminder mode. |
+| 0:00 | iPhone: Home | A Normal day. Four items: meds, phone bill ($64.20, due tomorrow), power bill ($30), car insurance ($58). | The person and the problem. Reminder mode. |
 | 0:15 | iPhone: Plan and Wallet | Limits: $150 per task, $400 per week, helper fee up to $10, and $50 per task when the phone is off. Two balances: USDC and WETH on Sepolia, USDC and HBAR on Hedera. "HELD's key can only fund a task." | Limits are set on a good day and live on-chain |
 | 0:30 | iPhone: lock screen | The phone goes quiet. One notification: "You've been quiet for a bit. Want me to take a few things off your plate?" **Yes, take over**. | Notice, then ask. The screen says 20 seconds stands in for two days. |
 | 0:45 | iPhone: Activity, and the live board | The phone bill is posted. Three helpers, found by name, bid. HELD picks the $6 bid and says why in one line. | An agent hiring in a market, inside the user's caps |
@@ -65,7 +65,7 @@ The video must be between two and four minutes, narrated by a person, recorded f
 | 1:55 | iPhone: Activity | The cool-off ends. The escrow pays the helper less the commission. The helper's track record updates on their name. | HELD never touches the money |
 | 2:10 | iPhone, then the live board | The phone goes offline. A minute later the runtime wakes on its alarm and carries on alone with the power bill. The best bid is from `jo`, whose name says "pay me in USDC on Hedera". The board shows the facts, the live quote, the choice and the reason. | The backup when the phone dies. The name decides the chain. An agent making a decision. |
 | 2:35 | HashScan | One transaction: about 10 HBAR sold on SaucerSwap for exactly the $25 shortfall, and $35 into escrow. Then the topic, with the decision entries in order. | A DeFi action on Hedera, and the audit trail |
-| 2:55 | Live board, then HashScan | The car insurance is $120, over the server's limit. HELD holds it: "Too large for me alone. I'll wait for you." We force the runtime to try anyway, and the vault reverts it. | A person approves large moves. The chain refuses, whatever the model says. |
+| 2:55 | Live board, then HashScan | The car insurance is $58, which with the helper's fee is over the server's limit. HELD holds it: "Too large for me alone. I'll wait for you." We force the runtime to try anyway, and the vault reverts it. | A person approves large moves. The chain refuses, whatever the model says. |
 | 3:15 | iPhone: Welcome back | The phone comes back. "Welcome back. Nothing is on fire." **What I did** (the power bill is marked "while your phone was off"), **Settling**, **What's waiting** (the car insurance, with **Approve**). | The calm return |
 | 3:35 | Slide | One architecture picture, the three partners, what is a stand-in. | |
 

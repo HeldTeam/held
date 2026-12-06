@@ -23,7 +23,7 @@ enum Seed {
                  category: "utilities", biller: "Northside Power", amount: "30.00", reference: "NP-77120",
                  dueAt: due(hours: 44), status: "open"),
             Item(id: "car-insurance", title: "Car insurance", kind: "bill", critical: true,
-                 category: "insurance", biller: "Harbour Insurance", amount: "120.00", reference: "HI-30981",
+                 category: "insurance", biller: "Harbour Insurance", amount: "58.00", reference: "HI-30981",
                  dueAt: due(hours: 46), status: "open"),
         ]
     }

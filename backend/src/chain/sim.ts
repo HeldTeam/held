@@ -38,9 +38,10 @@ export const SIM_ADDRESSES: Record<Rail, RailConfig> = {
   },
 };
 
-// Simulated prices. Testnet pools are arbitrary; these keep the demo amounts inside the funded native balances.
-const USDC_PER_WETH = 10_000n; // 1 WETH = 10,000 USDC
-const TINYBAR_PER_USDC_UNIT = 100n; // 1 HBAR = 1 USDC
+// Simulated prices, set to what the two test pools quoted on 6 December 2026 so a simulated run
+// sells about what a real one does. Neither is a market price.
+const USDC_PER_WETH = 46_700n; // Sepolia 0.05% pool: 1 WETH = about 46,700 test USDC
+const TINYBAR_PER_100_USDC_UNITS = 4_148n; // SaucerSwap testnet: 1 USDC = about 0.4148 HBAR
 
 type VaultState = {
   rail: Rail;
@@ -162,7 +163,7 @@ export class SimChain implements Chain {
     if (shortfall <= 0n) return 0n;
     // WETH wei = units * 1e18 / (1e6 * USDC_PER_WETH), rounded up
     if (rail === "sepolia") return (shortfall * 10n ** 12n + USDC_PER_WETH - 1n) / USDC_PER_WETH;
-    return shortfall * TINYBAR_PER_USDC_UNIT;
+    return (shortfall * TINYBAR_PER_100_USDC_UNITS + 99n) / 100n; // tinybar, rounded up
   }
 
   async setApprovalKey(rail: Rail, vault: Hex, qx: Hex, qy: Hex): Promise<TxResult> {
