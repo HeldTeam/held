@@ -1,0 +1,22 @@
+{
+  // One Worker for the whole backend. The account id comes from CLOUDFLARE_ACCOUNT_ID in the environment.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "held",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "RUNTIME", "class_name": "Runtime" },
+      { "name": "MARKET", "class_name": "Market" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Runtime", "Market"] }],
+  "vars": {
+    "PARENT_NAME": "",
+    "LOG_TOPIC_ID": "",
+    "SIMULATE": "0"
+  },
+  "observability": { "enabled": true }
+}
