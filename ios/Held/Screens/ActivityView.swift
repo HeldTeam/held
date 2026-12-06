@@ -25,8 +25,9 @@ struct ActivityView: View {
     }
 
     private var rows: [Row] {
-        (model.events.filter { $0.type != "bid.received" || true }.map(Row.event) + model.localLines.map(Row.local))
-            .sorted { $0.date < $1.date }
+        // A decision to hold is followed by its own "held" step, so only that one is shown.
+        let shown = model.events.filter { !($0.type == "funding.decided" && $0.data?["decision"]?.text == "hold") }
+        return (shown.map(Row.event) + model.localLines.map(Row.local)).sorted { $0.date < $1.date }
     }
 
     var body: some View {

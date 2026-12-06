@@ -142,6 +142,10 @@ struct Page<Content: View>: View {
         }
         .scrollIndicators(.hidden)
         .background(Palette.paper.ignoresSafeArea())
+        // Keeps scrolled content from showing under the status bar.
+        .overlay(alignment: .top) {
+            Palette.paper.frame(height: 0).ignoresSafeArea(edges: .top)
+        }
     }
 }
 
