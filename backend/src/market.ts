@@ -39,6 +39,8 @@ export class Market extends DurableObject<Env> {
   private sql: SqlStorage;
   private chainImpl: Chain | null = null;
   private sendQueues = new Map<string, Promise<unknown>>();
+  /** The last `done` count sent to each helper's name, kept in memory only. */
+  private recordsSent = new Map<string, number>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -164,13 +166,30 @@ export class Market extends DurableObject<Env> {
     return readHelper(this.env, name, origin ?? this.origin(), this.records());
   }
 
-  /** After a release: the simulated record goes up by one. (Real write-back is the Names lane's, priority 1.) */
-  async bumpRecord(name: string): Promise<void> {
+  /**
+   * After a release the helper's record goes up by one. On the test networks that is the `held.record`
+   * text record on their ENS name, written by the record writer key, which may write that one record
+   * and nothing else. In simulation a counter stands in for the name.
+   */
+  async bumpRecord(name: string): Promise<{ tx?: Hex; done?: number }> {
     const label = labelOf(this.env, name);
-    if (!label) return;
-    const r = this.records();
-    r[label] = (r[label] ?? 0) + 1;
-    this.put("records", r);
+    if (!label) return {};
+    if (simulate(this.env)) {
+      const r = this.records();
+      r[label] = (r[label] ?? 0) + 1;
+      this.put("records", r);
+      return { done: r[label] };
+    }
+    // One write at a time. The write is not waited for, so the next one counts from what was last
+    // sent if the name has not caught up yet.
+    return this.serial("record", async () => {
+      const onName = (await lanes.readHelper(this.env, name)).record ?? { done: 0, disputed: 0 };
+      const sent = this.recordsSent.get(label) ?? 0;
+      const done = Math.max(onName.done, sent) + 1;
+      const tx = await lanes.writeTrackRecord(this.env, name, { done, disputed: onName.disputed });
+      this.recordsSent.set(label, done);
+      return { tx, done };
+    });
   }
 
   /** A helper agent receives a request for quotes and decides by its own rule, read from its agent-context. */
