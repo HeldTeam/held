@@ -21,6 +21,7 @@ type Item = {
   title: string;                 // "Phone bill"
   kind: "bill" | "reminder";
   critical: boolean;
+  category?: string;             // bills only: "phone" | "utilities" | "insurance". Helpers bid by category.
   biller?: string;               // "Telco"
   amount?: string;               // "64.20"
   reference?: string;            // "TL-48213". Shown to the helper, never logged.
@@ -36,6 +37,7 @@ type Task = {
   rail?: Rail;
   state: "posted" | "chosen" | "held" | "funded" | "reported" | "proposed" | "settled" | "refunded" | "declined";
   title: string;                 // what a helper sees: "Pay $64.20 to Telco"
+  category: string;
   amount: string; maxFee: string; deadline: string;
   bids: Bid[];
   chosen?: { helper: string; fee: string; reason: string };
@@ -76,10 +78,11 @@ type Helper = {
 | `GET /v1/market/helpers/:name` | — | `{ helper: Helper, checks: [{ record, ok, detail }] }`: any name, checked record by record |
 | `GET /v1/market/log` | — | `{ topicId, explorerUrl, entries: (LogEntry & { sequence, consensusAt })[] }` |
 | `GET /v1/market/config` | — | `{ parent, rails: { sepolia: { chainId, escrow, vaults, explorer }, hedera: { … } }, topicId }` |
-| `POST /v1/helpers/:label/rfq` | `{ taskId, title, amount, maxFee, deadline, inbox }` | `{ ok: true }`. The helper agent decides by its own rule and posts a signed bid to `inbox`. |
+| `POST /v1/helpers/:label/rfq` | `{ taskId, title, category, amount, maxFee, deadline, inbox }` | `{ ok: true }`. The helper agent decides by its own rule and posts a signed bid to `inbox`. |
 | `POST /v1/helpers/:label/done` | `{ taskId }` | `{ ok: true, tx }`. The helper agent calls `reportDone` on the task's chain and posts a signed `done` to the inbox. |
 | `GET /v1/helpers/:label/tasks` | — | `{ tasks: [{ taskId, title, reference, amount, fee, deadline, state, rail }] }`: what this helper has been hired for. The only place a reference is shown. |
 | `POST /v1/demo/run` | `{ item?: "small-sepolia" | "small-hedera" }` | `{ taskId }`. Starts a task on the demo runtime, which has no phone and uses the board vaults. |
+| `POST /v1/demo/advance` | `{ hours }` | `{ ok: true, now }`. Moves the demo clock forward for every runtime, so a bill due later comes due. |
 | `POST /v1/demo/force` | `{ taskId }` | `{ tx, reverted: true, explorerUrl }`. Sends a held, over-limit task to the vault anyway. |
 | `GET /.well-known/agent-card.json` | — | The agent's card |
 | `GET /.well-known/agent-registration.json` | — | The ERC-8004 registration file (priority 1) |
@@ -135,6 +138,13 @@ type ApprovalRequest = {
 ```
 
 The phone rebuilds the 352-byte message from these fields, checks amount and fee against the plan, signs, and posts the signature. It never signs bytes it did not build.
+
+## When the runtime acts
+
+- **A bill is acted on when it is due within 24 hours**, by the runtime's clock, and not before. The user may be back by then. In the demo the phone bill is due in 20 hours, and the power bill and the car insurance in about two days.
+- **The runtime's clock** is the real time plus a demo offset that `POST /v1/demo/advance` moves forward. Due dates, bid turnaround and phone silence are all measured on it. `GET /v1/runtimes/:id` returns it as `now`.
+- **A helper bids only if** the task's category is in its `tasks` list and its `turnaroundHours` fits before the deadline.
+- **Choosing a bid:** the lowest fee among bids that meet the deadline, unless a helper's record gives a reason not to. The rule-based fallback is the same.
 
 ## Demo timings
 

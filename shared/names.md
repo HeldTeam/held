@@ -35,16 +35,18 @@ The Worker's URL is not known when the records are first written. Write the reco
 ### `agent-context` for a helper
 
 ```json
-{"role":"helper","tasks":["bill-payment"],"area":"AU","hours":"08:00-20:00","minFee":"6.00","turnaroundHours":4}
+{"role":"helper","tasks":["phone","utilities"],"area":"AU","hours":"08:00-20:00","minFee":"6.00","turnaroundHours":4}
 ```
 
-| Helper | minFee | turnaroundHours |
-|---|---|---|
-| mira | 6.00 | 4 |
-| sam | 8.00 | 2 |
-| jo | 4.00 | 30 |
+`tasks` lists the bill categories the helper takes. A helper's agent bids only on a task whose category is in that list.
 
-Jo is cheapest and slow. A bill due tomorrow goes to Mira. A bill due in two days goes to Jo, who is paid on Hedera.
+| Helper | tasks | minFee | turnaroundHours | held.record to start with |
+|---|---|---|---|---|
+| mira | phone, utilities | 6.00 | 4 | `{"done":12,"disputed":0}` |
+| sam | phone, utilities, insurance | 8.00 | 2 | `{"done":31,"disputed":1}` |
+| jo | utilities, insurance | 4.00 | 12 | `{"done":9,"disputed":0}` |
+
+So the phone bill goes to Mira, who is paid on Sepolia. The power bill and the car insurance go to Jo, who is cheapest and is paid on Hedera.
 
 ### `payment-preference` bytes
 
