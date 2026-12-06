@@ -98,3 +98,18 @@ contract RedeployVaults is HederaBase {
         console2.log("board", address(board));
     }
 }
+
+/// A vault for one new user, against the escrow that is already live (ESCROW in the environment).
+/// In the product every user gets their own vault at setup. In the demo this is run by hand
+/// (script/fresh-phone-vault.sh) so a run starts with nothing counted against the day's limits.
+contract DeployPhoneVault is HederaBase {
+    function run() external {
+        uint256 pk = _key(12);
+        vm.startBroadcast(pk);
+        HeldVaultHedera phone = new HeldVaultHedera(
+            _addr(9), _addr(1), vm.envAddress("ESCROW"), USDC, _phoneCaps(), _serverCaps(), MAX_FEE, WHBAR, ROUTER
+        );
+        vm.stopBroadcast();
+        console2.log("phone", address(phone));
+    }
+}
