@@ -72,6 +72,7 @@ Real waiting times are in the right-hand column. In the video they are cut, and 
 
 Things to know while running it:
 
+- **Start over clears the board.** It removes that phone's tasks from the live board. After the last take, leave the app as it is: the tasks of that run are what a judge sees when they open the link.
 - **The demo clock moves for everyone.** "A day passes" is one clock for the whole Worker, so dates on the board run ahead of the real date after step 8.
 - **The request to approve lasts ten minutes.** If you wait longer at step 12, HELD asks again by itself within a minute.
 - **The live board has its own two vaults**, with smaller limits ($20 a task, $60 a day, $120 a week). The two "Run a demo task" buttons use those and do not touch the phone's vaults. On Hedera that vault holds about 14 HBAR, which is two or three demo tasks.
