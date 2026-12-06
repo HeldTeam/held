@@ -6,7 +6,7 @@ This page describes the product as it would run for real users. The demo is a cu
 
 ## In one paragraph
 
-HELD is an iOS app, a server-side runtime for each user, and a few on-chain pieces. The app keeps the user's ledger and handoff plan, notices when they go quiet, and holds a key that can do exactly one thing with their wallet: approve funding a task. The runtime is created when the user is onboarded. It wakes on a timer, checks how each task is going, takes submissions from helpers' agents, and carries on alone if the phone goes dead. On-chain, the user's own wallet holds the money and enforces the spending caps, and an escrow contract holds each task's money until the work is checked and a cool-off has passed. HELD never holds the user's funds and has no way to send them anywhere except a chosen helper or back to the user.
+HELD is an iOS app, a server-side runtime for each user, and a few on-chain pieces. The app keeps the user's ledger and handoff plan, notices when they go quiet, and holds a key that can do exactly one thing with their wallet: approve funding a task. The runtime is created when the user is onboarded. It wakes on a timer, checks how each task is going, takes submissions from helpers' agents, and carries on alone if the phone goes dead. On-chain, the user's own wallet holds the money and enforces the spending caps, and an escrow contract holds each task's money until the work is checked and a cool-off has passed. A helper says in their public name how they want to be paid, and HELD pays on that chain. Every decision the agent makes is written, with its reason, to a public log nobody can reorder. HELD never holds the user's funds and has no way to send them anywhere except a chosen helper or back to the user.
 
 ## The parts
 
@@ -14,9 +14,10 @@ HELD is an iOS app, a server-side runtime for each user, and a few on-chain piec
 |---|---|---|---|
 | **HELD app** | The user's iPhone | Keeps the ledger and the plan. Detects a Dark State. Checks every action against the plan (the permission gateway). Holds the phone key. Shows the crisis pathway offline. | Move money anywhere except into escrow for a task the plan allows |
 | **HELD runtime** | Cloudflare, one Durable Object per user, created at onboarding | Keeps the encrypted copy of the critical tasks, plan and task log. Wakes on an alarm, checks each task's progress and takes its next step. Receives signed submissions from other agents. Carries on by itself if the phone has been silent for 24 hours, with its own key and lower caps. | Switch on agents, change settings or raise limits |
-| **User's wallet** | Chain | A vault that holds the user's stablecoins and other tokens and has one spending function. It checks the per-task, daily and weekly caps and the fee cap, swaps only the shortfall into stablecoins, then pays into escrow. A governed account in front of it decides who may call that function. | Pay anyone directly. Its only destination is the escrow contract, and HELD's keys can reach nothing else. |
-| **Escrow contract** | Chain | Holds each task's bill amount plus the helper's fee. Pays the helper or refunds the user, and only after a cool-off. | Be upgraded, paused or redirected. It has no owner. |
-| **Helper registry** | ENS | One name per helper, carrying their payout address, how they like to be paid, where to send bid requests, their skills and their track record | Reveal anything about users. It only describes helpers. |
+| **User's wallet** | Each chain the user keeps money on | A vault that holds the user's stablecoins and other tokens and has one spending function. It checks the per-task, daily and weekly caps and the fee cap, swaps only the shortfall into stablecoins, then pays into escrow. | Pay anyone directly. Its only destination is the escrow contract, and HELD's keys can call that one function and nothing else. |
+| **Escrow contract** | The same chains | Holds each task's bill amount plus the helper's fee. Pays the helper or refunds the user, and only after a cool-off. | Be upgraded, paused or redirected. It has no owner. |
+| **Helper registry** | ENS | One name per helper, carrying their payout addresses, the chain and token they want to be paid in, where to send bid requests, their skills and their track record | Reveal anything about users. It only describes helpers. |
+| **Task log** | Hedera Consensus Service | One entry per decision: what the agent knew, what it chose and why, in an order and with a time the network sets. The user, a helper or an arbitrator can check it afterwards. | Be edited or reordered by HELD. It holds no personal details: hashes on the topic, readable copies in the runtime. |
 | **Marketplace service** | Cloudflare | Posts tasks, finds helpers by name, sends them bid requests, runs helper checks | See the ledger, the plan or any health information |
 | **AI relay** | Cloudflare Worker | Adds the API key and forwards requests to Claude. Stores nothing. | Act. It has no keys and no state. |
 | **Helper app and helper agent** | Helper's phone or browser | The helper sets their own rules (task types, lowest fee, hours). Their agent answers bid requests within those rules. The helper does the task and reports it with proof. | See who the user is or why they need help |
@@ -37,13 +38,23 @@ The example is the phone bill from scenario B in the knowledge base: $64.20 due 
 10. **Settle.** If nobody objects, anyone can trigger the payout once the cool-off ends. The helper receives $70.20 less HELD's flat commission, and the commission goes to HELD. If the user or the helper objects, the funds freeze and the dispute route in decision 26 applies.
 11. **Come back.** The user opens the app: "Welcome back. Nothing is on fire." The bill shows under **What I did** or **Settling**, with a **Something's wrong** button.
 
+## Payment rails
+
+A helper chooses how they are paid. Their name carries a payment preference: a token on a chain. The demo has two rails, Ethereum and Hedera, and the design allows more.
+
+- **The rail is part of choosing a bid.** A bid can only win if the user's vault on that helper's chain can cover it inside the caps.
+- **Each rail has the same two contracts**, a vault and an escrow, with the same limits and the same cool-off. Only the swap route differs: Uniswap on Ethereum, SaucerSwap on Hedera.
+- **Before funding, the agent decides** from a live price: fund now, wait and price again, hold for the user, or decline. Code checks that answer against the plan, and the vault checks the caps again.
+- **Large moves wait for a person.** When the phone is silent, anything over the lower server limit is held until the user is back.
+- **Why Hedera as a rail:** fees are small and fixed in dollar terms, payments are final in seconds, and its Consensus Service gives the task log an order and a clock that HELD does not control.
+
 ## Who can move money
 
 | Key or role | What it may do | What stops it doing more |
 |---|---|---|
 | **The user** (wallet owner) | Anything with their own wallet. Revoke HELD's keys at once. Object to a settlement. | Raising a cap or switching an agent on waits 24 hours |
 | **HELD's phone key** | Approve one specific funding request | The wallet checks the approval and enforces the plan's caps |
-| **HELD's server key** | Carry a funding request to the wallet. Without the phone's approval the wallet applies lower caps. | The governed account lets it call that one function only. Acting alone starts after 24 hours without the phone and stops hiring after 14 days. |
+| **HELD's server key** | Carry a funding request to the wallet. Without the phone's approval the wallet applies lower caps. | The wallet lets it call that one function only. Acting alone starts after 24 hours without the phone and stops hiring after 14 days. |
 | **HELD's settlement role** | Propose a release or a refund on a funded task | The escrow contract makes every proposal wait out the cool-off, and offers only two destinations |
 | **The helper** | Report a task done. Object to a refund. | Can't release funds to themselves |
 | **The arbitrator** | Decide a task that is still disputed | Can only choose the helper or the user |
@@ -57,6 +68,7 @@ The model never holds a key. A compromised model, phone or server can at worst f
 |---|---|
 | Dark State detection and the ask | Reading a bill or a confirmation message and pulling out the facts |
 | Due dates, critical tasks, what's slipping | Choosing between bids, with a reason, inside the caps |
+| Reading names, balances and live prices | Deciding whether to fund now, wait for a better price, or hold for the user |
 | Permissions, caps, cool-offs, quiet hours | Comparing a helper's proof with the biller's confirmation and saying what the evidence shows |
 | Signing and sending transactions | Writing the short, calm lines the user sees, and the summary when they come back |
 | Crisis routing | Nothing in the crisis pathway. It is fixed and works offline. |
