@@ -111,6 +111,20 @@ Two to four minutes, 720p or better, recorded from the screen, narrated by a per
 
 That is about 3:40. The first thing to shorten is Plan and Wallet.
 
+## The contracts, step by step
+
+A page that runs a model of the vault and the escrow in the browser, for when a judge asks "what stops the agent?" and the real waiting times are too long to show. It is at `/lifecycle/` on the Worker after the next `wrangler deploy`, and it opens straight from `backend/public/lifecycle/index.html` with no server.
+
+| To show | Do this |
+|---|---|
+| The usual story | Press **Next** until it says "Helper paid". Five presses |
+| A limit holding | Choose **Hedera testnet**, then under Fund a task choose **Car insurance** and **Fund the task**. The list beside it stops at check 5, `OverCap(1)` |
+| A tampered request | Under "How it is sent", choose any line under "Things that should be refused", then **Fund the task** |
+| A dispute | Under "Set the state", **Frozen, two objections**. The only calls that still move the task are the arbitrator's |
+| The limits running out | On Hedera, press **Fund the task** three times. The third is refused, `OverCap(2)`. **To the next day** does not free it: the week's count is full too |
+
+A link opens it on a chain and in a state: `lifecycle/?rail=hedera&state=frozen1`. Nothing on that page touches a chain, and it says so. The real transactions are on the board.
+
 ## The submission
 
 The form text is in [07-submission.md](07-submission.md). The order that works:

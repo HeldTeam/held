@@ -9,6 +9,7 @@ This repository is the team's entry for ETHGlobal Agentic Markets (3–10 Decemb
 | | |
 |---|---|
 | **Live board** | [held.olivemike.workers.dev](https://held.olivemike.workers.dev) |
+| **The contracts, step by step** | [backend/public/lifecycle](backend/public/lifecycle/): a model of the vault and the escrow that runs in a browser, served beside the board at `/lifecycle/` |
 | **Names** | [`heldapp.eth`](https://sepolia.app.ens.domains/heldapp.eth) on Sepolia: `agent`, `mira`, `sam`, `jo` |
 | **Decision log** | Hedera topic [0.0.11757955](https://hashscan.io/testnet/topic/0.0.11757955) |
 | **Product notes** | [.devdocs/kb](.devdocs/kb/README.md) |
@@ -190,6 +191,15 @@ bun install
 bunx wrangler dev --var SIMULATE:1   # http://localhost:8787 is the live board
 bun scripts/e2e.ts http://localhost:8787   # the whole story, checked step by step
 ```
+
+**The contracts, step by step.** Open [backend/public/lifecycle/index.html](backend/public/lifecycle/index.html) in a browser. It needs no server, no keys and no network. It is a model of the vault and the escrow, ported by hand from the Solidity: the same checks in the same order, with the same names for each refusal. You send calls as each party, move the clock, or set a state and read how it was reached. The model has its own tests, which follow the contracts' tests case by case:
+
+```sh
+cd backend
+bun run test                         # 32 tests of the model behind the page
+```
+
+A link can open the page on a chain and in a state, for example `lifecycle/?rail=hedera&state=frozen1`. The states are `none`, `funded`, `reported`, `release`, `refund`, `frozen1`, `frozen2`, `paid` and `back`.
 
 **The Worker against the test networks.** Put a test mnemonic and an Anthropic API key in `backend/.dev.vars` (`DEMO_MNEMONIC`, `ANTHROPIC_API_KEY`), fund the keys listed in [shared/constants.json](shared/constants.json), and run `bunx wrangler dev` without the `SIMULATE` variable, or `bunx wrangler deploy`. The steps we followed are in [.devdocs/plans/04-deployment.md](.devdocs/plans/04-deployment.md), and the steps for running the demo are in [.devdocs/plans/08-runbook.md](.devdocs/plans/08-runbook.md).
 
