@@ -247,7 +247,7 @@ function fundingBlock(task) {
         ${tier && !held ? `<span class="pill quiet">${esc(tier)}</span>` : ""}
         ${f.explorerUrl ? `&nbsp;${link(f.explorerUrl, "Transaction")}` : ""}</p>
       <p class="why">${esc(f.reason)} ${bits.join(" ")}</p>
-      ${held && task.state === "held" ? `
+      ${held && task.state === "held" && task.chosen ? `
       <div class="force">
         ${result ? `<p class="small"><span class="pill amber">The vault refused it</span> ${result.explorerUrl ? link(result.explorerUrl, "See the reverted transaction") : ""}</p>
           <p class="why">The agent's own rule held this. The same limit is written into the vault, so even a server that ignored the rule could not move the money.</p>`
