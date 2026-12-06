@@ -507,6 +507,12 @@ export class Runtime extends DurableObject<Env> {
     if (t.state !== "held" || !t.chosen || !t.rail || !t.helperName || !t.helperAddress) return { ok: false, reason: "only a held task with a chosen helper can be forced" };
     const vault = this.vault(t.rail);
     if (!vault) return { ok: false, reason: "no vault on that rail" };
+    // This route is open, so it must never be able to move money. Only a task the vault is certain to
+    // refuse may be sent: one over the vault's own limit for acting alone. A task held for another
+    // reason (a shortfall, a declined approval) stays held whatever anyone asks.
+    const total = toUnits(t.amount) + toUnits(t.chosen.fee);
+    const w = await marketStub(this.env).wallet(t.rail, vault);
+    if (total <= w.caps.server.perTask) return { ok: false, reason: "only a task over the limit for acting alone can be forced" };
     const req = await this.taskRequest(t, 0n);
     this.emit("note", "Sending the held task to the vault anyway, to show the limit is enforced on-chain.", { taskId: t.id, itemId: t.itemId });
     const res = await marketStub(this.env).fundTask(t.rail, vault, req, "0x", true);
