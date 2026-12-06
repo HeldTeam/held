@@ -18,7 +18,7 @@ RPC `https://testnet.hashio.io/api`, mirror `https://testnet.mirrornode.hedera.c
 | Rehearsal vault (all roles key 12) | `0x1eEFf5Da451050b59951D7C3CbE6e8f87f04f6D4` | 0.0.11757986 | throwaway |
 
 Real roles: owner key 9, controller key 1, settler key 2, fee key 3, arbitrator key 4. Commission 1 USDC, cool-off 120 s / 300 s.
-Phone vault caps: phone 150/150/150, server 50/100/100 USDC. Board vault: 20/60/120 for both tiers. maxFee 10 USDC.
+Phone vault caps: phone 150/250/250 (150/150/150 on the phone vaults deployed before 07:45 UTC on 6 December 2026), server 50/100/100 USDC. Board vault: 20/60/120 for both tiers. maxFee 10 USDC.
 All three verified on Sourcify (`exact_match`), so HashScan shows the source.
 `associate()` called on the escrow. `setup()` was not called on the second pair of vaults: a contract deployed through the relay accepts any token (`max_automatic_token_associations` is -1), and the first USDC transfer in went through.
 Funding: phone vault **10 USDC + 22 HBAR**, board vault **4 USDC + 12 HBAR**, moved across from the first pair by the owner key with `withdraw` and `withdrawHbar` (the plan said 50 and 25 HBAR).

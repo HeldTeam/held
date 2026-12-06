@@ -26,7 +26,7 @@ abstract contract HederaBase is Script {
     }
 
     function _phoneCaps() internal pure returns (IHeldVault.Caps memory) {
-        return IHeldVault.Caps(150_000000, 150_000000, 150_000000);
+        return IHeldVault.Caps(150_000000, 250_000000, 250_000000); // per task, per day, per week: the same as on Sepolia
     }
 
     function _serverCaps() internal pure returns (IHeldVault.Caps memory) {

@@ -61,7 +61,7 @@
       "_note": "USDC with 6 decimals",
       "maxFee": "10000000",
       "sepolia": { "phone": { "perTask": "150000000", "perDay": "250000000", "perWeek": "250000000" }, "server": { "perTask": "50000000", "perDay": "100000000", "perWeek": "100000000" } },
-      "hederaTestnet": { "phone": { "perTask": "150000000", "perDay": "150000000", "perWeek": "150000000" }, "server": { "perTask": "50000000", "perDay": "100000000", "perWeek": "100000000" } },
+      "hederaTestnet": { "phone": { "perTask": "150000000", "perDay": "250000000", "perWeek": "250000000" }, "server": { "perTask": "50000000", "perDay": "100000000", "perWeek": "100000000" } },
       "board": { "phone": { "perTask": "20000000", "perDay": "60000000", "perWeek": "120000000" }, "server": { "perTask": "20000000", "perDay": "60000000", "perWeek": "120000000" } }
     },
     "funding": {
