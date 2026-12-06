@@ -1,0 +1,10 @@
+{
+  // Probe Worker: proves backend/src/log submits to the Hedera Consensus Service from workerd.
+  // Run: cd chain/hedera/worker-probe && ../../../backend/node_modules/.bin/wrangler dev
+  // DEMO_MNEMONIC comes from a git-ignored .dev.vars in this folder.
+  "name": "held-log-probe",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "LOG_TOPIC_ID": "", "SIMULATE": "0" }
+}

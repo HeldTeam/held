@@ -1,0 +1,23 @@
+Hedera: STATICCALL to 0x100 burns all forwarded gas, so OZ P256.verify cannot fall back.
+Apply to contracts/src/HeldVaultBase.sol (Contracts lane) and contracts/src/HeldVaultHedera.sol (Hedera lane),
+then remove `vm.skip(true)` in contracts/test/HeldVaultHedera.t.sol and redeploy the Hedera vaults.
+
+--- a/contracts/src/HeldVaultBase.sol
++++ b/contracts/src/HeldVaultBase.sol
+@@ in _checkApproval
+-        if (!P256.verify(_approvalDigest(t), r, s, qx, qy)) revert BadApproval();
++        if (!_verifyP256(_approvalDigest(t), r, s, qx, qy)) revert BadApproval();
+@@ hooks section, add
++    /// @dev P-256 check. Sepolia uses the precompile with fallback; Hedera overrides with pure Solidity.
++    function _verifyP256(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view virtual returns (bool) {
++        return P256.verify(h, r, s, qx, qy);
++    }
+
+--- a/contracts/src/HeldVaultHedera.sol
++++ b/contracts/src/HeldVaultHedera.sol
++import {P256} from "@openzeppelin/contracts/utils/cryptography/P256.sol";
+@@ hooks section, add
++    /// @dev Hedera has no P-256 precompile and a call to 0x100 burns all gas: never touch it.
++    function _verifyP256(bytes32 h, bytes32 r, bytes32 s, bytes32 qx, bytes32 qy) internal view override returns (bool) {
++        return P256.verifySolidity(h, r, s, qx, qy);
++    }
