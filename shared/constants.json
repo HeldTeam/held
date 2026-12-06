@@ -1,0 +1,72 @@
+{
+  "keys": {
+    "_note": "Derived from DEMO_MNEMONIC in .env at path m/44'/60'/0'/0/<index>. The same key has the same address on both chains.",
+    "0": { "role": "funder", "address": "0x71C47f21f6b06Fe39CbCD228CBe92BF91FA649B7", "usedBy": "main session only: receives the founder's test funds and hands them out" },
+    "1": { "role": "server", "address": "0x1A2545C58D8F675d27BB0A426D2b09657b887a9c", "usedBy": "Worker: controller of every vault, task-log writer, owner of the agent's identity" },
+    "2": { "role": "settlement", "address": "0xDCDdd129a76b1FC236FF15AE38C9ca8dd96841DD", "usedBy": "Worker: proposes release or refund on the escrows" },
+    "3": { "role": "fee", "address": "0x3C99231126407551D8427AA92a7a317ACB1e21cA", "usedBy": "receives commission only" },
+    "4": { "role": "arbitrator", "address": "0xC81f49Bc18Dc9fbe48972071172Bdd6a3B7B7993", "usedBy": "placeholder, unused in the demo" },
+    "5": { "role": "helper mira", "address": "0x11659b94468E4AfA9D5ACF0D1aaDcEae10096d66", "usedBy": "Worker: helper agent" },
+    "6": { "role": "helper sam", "address": "0xb6E1cc78E95B69b8852541Cbb7F83ED0999440Ee", "usedBy": "Worker: helper agent" },
+    "7": { "role": "helper jo", "address": "0x2a449c454cD6527076cEb18e248EBd6bBE50890C", "usedBy": "Worker: helper agent" },
+    "8": { "role": "record writer", "address": "0x0593e937050545BF8506cde1DCa667f0a9851f2f", "usedBy": "Worker: may write the held.record text record and nothing else" },
+    "9": { "role": "demo vault owner", "address": "0x1A169405D9Bb474FA0a030F83574FbC3DE261ba9", "usedBy": "Worker: stands in for the user's passkey. Sets the phone's approval key on the phone vaults at onboarding." },
+    "10": { "role": "contracts deployer", "address": "0x76B89f6c5607a456a8D8C519f5E110efe4E7710B", "usedBy": "Contracts lane, on Sepolia" },
+    "11": { "role": "names owner", "address": "0x04d099E55060B928DaDd7Fa3150016753736d0E1", "usedBy": "Names lane, on Sepolia: owns the parent name and the resolver" },
+    "12": { "role": "hedera deployer", "address": "0x9F543CF8d99aFa75E9e6BC9E89C4d5eE4d61db54", "usedBy": "Hedera lane, on Hedera testnet" }
+  },
+  "sepolia": {
+    "chainId": 11155111,
+    "rpc": ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.gateway.tenderly.co", "https://1rpc.io/sepolia"],
+    "explorer": "https://sepolia.etherscan.io",
+    "usdc": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+    "uniswap": {
+      "swapRouter02": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+      "quoterV2": "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
+      "pool": "0x3289680dD4d6C10bb19b899729cda5eEF58AEfF1",
+      "poolFee": 500
+    },
+    "ens": {
+      "ethRegistrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+      "ethRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+      "verifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+      "permissionedResolverImpl": "0x115eb53f0c60696633855f90b138178fb40b2b2c",
+      "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+      "mockUsdc": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+    },
+    "p256Precompile": "0x0000000000000000000000000000000000000100"
+  },
+  "hederaTestnet": {
+    "chainId": 296,
+    "rpc": ["https://testnet.hashio.io/api", "https://296.rpc.thirdweb.com"],
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "explorer": "https://hashscan.io/testnet",
+    "usdc": "0x0000000000000000000000000000000000001549",
+    "usdcId": "0.0.5449",
+    "whbarToken": "0x0000000000000000000000000000000000003ad2",
+    "saucerswap": {
+      "v1Router": "0x0000000000000000000000000000000000004b40",
+      "v1Pair": "0x87664e55d9606657f049139ff654390a72657667"
+    },
+    "erc8004IdentityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "ensCoinType": 2147483944
+  },
+  "demo": {
+    "coolOffSeconds": 120,
+    "coolOffUncheckedSeconds": 300,
+    "commission": "1000000",
+    "capDelaySeconds": 120,
+    "caps": {
+      "_note": "USDC with 6 decimals",
+      "maxFee": "10000000",
+      "sepolia": { "phone": { "perTask": "150000000", "perDay": "250000000", "perWeek": "250000000" }, "server": { "perTask": "50000000", "perDay": "100000000", "perWeek": "100000000" } },
+      "hederaTestnet": { "phone": { "perTask": "150000000", "perDay": "150000000", "perWeek": "150000000" }, "server": { "perTask": "50000000", "perDay": "100000000", "perWeek": "100000000" } },
+      "board": { "phone": { "perTask": "20000000", "perDay": "60000000", "perWeek": "120000000" }, "server": { "perTask": "20000000", "perDay": "60000000", "perWeek": "120000000" } }
+    },
+    "funding": {
+      "sepolia": { "phoneVault": { "usdc": "40000000", "weth": "5000000000000000" }, "boardVault": { "usdc": "60000000", "weth": "5000000000000000" } },
+      "hederaTestnet": { "phoneVault": { "usdc": "10000000", "hbar": "50" }, "boardVault": { "usdc": "4000000", "hbar": "25" } }
+    }
+  }
+}
