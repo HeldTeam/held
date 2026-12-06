@@ -206,7 +206,8 @@ export default {
           const cfg = await market.railConfig(rail);
           rails[rail] = cfg ? { chainId: cfg.chainId, escrow: cfg.escrow, vaults: cfg.vaults, usdc: cfg.usdc, explorer: explorer(rail) } : null;
         }
-        return json({ parent: parentName(env), rails, topicId: env.LOG_TOPIC_ID || null, simulated: simulate(env), chain: await market.chainMode().catch(() => "unavailable") });
+        const builtWith = await market.builtWith().catch(() => null);
+        return json({ parent: parentName(env), rails, topicId: env.LOG_TOPIC_ID || null, simulated: simulate(env), chain: await market.chainMode().catch(() => "unavailable"), builtWith });
       }
 
       // ---- helper agents

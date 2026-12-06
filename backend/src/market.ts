@@ -15,6 +15,7 @@ import * as lanes from "./lanes";
 import type { LogEntry } from "./lanes";
 import { toUnits } from "./money";
 import { makeRealChain } from "./chain/real";
+import { deployments } from "./chain/deployments";
 import { SimChain } from "./chain/sim";
 import type { Chain, EscrowTask, FundResult, Hex, RailConfig, SettleResult, TaskRequest, TxResult, WalletRaw } from "./chain/types";
 import type { Helper, Task } from "./types";
@@ -248,6 +249,13 @@ export class Market extends DurableObject<Env> {
     const next = prev.catch(() => undefined).then(f);
     this.sendQueues.set(key, next);
     return next;
+  }
+
+  /** Which contract deployment this object's code was built with: the phone vault's deploy time on each chain. */
+  async builtWith(): Promise<Record<string, string | null>> {
+    const out: Record<string, string | null> = {};
+    for (const rail of ["sepolia", "hedera"] as Rail[]) out[rail] = deployments[rail]?.deployedAt ?? null;
+    return out;
   }
 
   async chainMode(): Promise<"simulated" | "real"> {
