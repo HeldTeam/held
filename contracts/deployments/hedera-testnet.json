@@ -2,14 +2,14 @@
   "chainId": 296,
   "escrow": "0xf959Ab1237D7BcD93FCd18719c5b84daD371AdDB",
   "vaults": {
-    "phone": "0x47FF1342540A7886b0f38B71561f4c751907e0a6",
+    "phone": "0xd876922F08F9d002c1f37Cc03B0F6Fe1861cfC53",
     "board": "0x7235560485Ed74fC1c1F6AF7201344f596b36Cbe"
   },
   "usdc": "0x0000000000000000000000000000000000001549",
-  "deployedAt": "2026-12-06T06:56:37Z",
+  "deployedAt": "2026-12-06T07:44:00Z",
   "txs": {
     "escrow": "0xfb11b4ab2ec61773c652d6e526af52f42042c591e88a3f67f6255ac78d2c73b6",
-    "phoneVault": "0xbc4dd8d964fc18856532435abf93a55b7c3d83a8fb333d294ab091a0bc0bf184",
+    "phoneVault": "0x7495fd17dd0872be08e0fb0977d188bfbe006118d87890ab3def71b56debdb07",
     "boardVault": "0x03bcb423a5db9d039f70d0988cd4785b2677d2aa72ec781301edc428da71d6aa"
   }
 }
