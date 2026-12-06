@@ -76,3 +76,25 @@ contract DeployHedera is HederaBase {
         console2.log("board", address(board));
     }
 }
+
+/// Redeploys only the two vaults, against the escrow that is already live (ESCROW in the environment).
+/// Used after the P-256 check was changed for Hedera. Roles and caps are the same as DeployHedera.
+/// ESCROW=0x… forge script script/hedera/HederaDeploy.s.sol:RedeployVaults --rpc-url hedera_testnet --broadcast --slow --legacy
+contract RedeployVaults is HederaBase {
+    function run() external {
+        uint256 pk = _key(12);
+        address owner = _addr(9);
+        address controller = _addr(1);
+        address esc = vm.envAddress("ESCROW");
+        vm.startBroadcast(pk);
+        HeldVaultHedera phone = new HeldVaultHedera(
+            owner, controller, esc, USDC, _phoneCaps(), _serverCaps(), MAX_FEE, WHBAR, ROUTER
+        );
+        HeldVaultHedera board = new HeldVaultHedera(
+            owner, controller, esc, USDC, _boardCaps(), _boardCaps(), MAX_FEE, WHBAR, ROUTER
+        );
+        vm.stopBroadcast();
+        console2.log("phone", address(phone));
+        console2.log("board", address(board));
+    }
+}

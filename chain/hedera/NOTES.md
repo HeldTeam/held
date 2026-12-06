@@ -8,8 +8,10 @@ RPC `https://testnet.hashio.io/api`, mirror `https://testnet.mirrornode.hedera.c
 | What | EVM address | Hedera id | HashScan |
 |---|---|---|---|
 | HeldEscrow (real) | `0xf959Ab1237D7BcD93FCd18719c5b84daD371AdDB` | 0.0.11758036 | https://hashscan.io/testnet/contract/0.0.11758036 |
-| HeldVaultHedera, phone | `0xdCF6ac0Be78FF4E578E5c743bbDe7a1759243155` | 0.0.11758038 | https://hashscan.io/testnet/contract/0.0.11758038 |
-| HeldVaultHedera, board | `0x917CF4371928107784aB195232cB2496a183884A` | 0.0.11758040 | https://hashscan.io/testnet/contract/0.0.11758040 |
+| HeldVaultHedera, phone | `0x47FF1342540A7886b0f38B71561f4c751907e0a6` | 0.0.11758229 | https://hashscan.io/testnet/contract/0.0.11758229 |
+| HeldVaultHedera, board | `0x7235560485Ed74fC1c1F6AF7201344f596b36Cbe` | 0.0.11758230 | https://hashscan.io/testnet/contract/0.0.11758230 |
+| First phone vault, replaced and emptied | `0xdCF6ac0Be78FF4E578E5c743bbDe7a1759243155` | 0.0.11758038 | phone tier ran out of gas, see below |
+| First board vault, replaced and emptied | `0x917CF4371928107784aB195232cB2496a183884A` | 0.0.11758040 | same |
 | Task log topic | — | 0.0.11757955 | https://hashscan.io/testnet/topic/0.0.11757955 |
 | ERC-8004 agent | registry `0x8004A818BFB912233c491871b3d84c89A494BD9e`, agentId **500**, owner key 1 | — | tx `0x85e2a8a2…0568c` |
 | Rehearsal escrow (all roles key 12) | `0xd032C413b920BC0A050783487192DeaAd3c16892` | 0.0.11757984 | throwaway |
@@ -18,13 +20,27 @@ RPC `https://testnet.hashio.io/api`, mirror `https://testnet.mirrornode.hedera.c
 Real roles: owner key 9, controller key 1, settler key 2, fee key 3, arbitrator key 4. Commission 1 USDC, cool-off 120 s / 300 s.
 Phone vault caps: phone 150/150/150, server 50/100/100 USDC. Board vault: 20/60/120 for both tiers. maxFee 10 USDC.
 All three verified on Sourcify (`exact_match`), so HashScan shows the source.
-`setup()` called on both vaults, `associate()` on the escrow.
-Funding: phone vault **10 USDC + 22 HBAR**, board vault **4 USDC + 12 HBAR** (the plan said 50 and 25 HBAR; key 12 ran out).
+`associate()` called on the escrow. `setup()` was not called on the second pair of vaults: a contract deployed through the relay accepts any token (`max_automatic_token_associations` is -1), and the first USDC transfer in went through.
+Funding: phone vault **10 USDC + 22 HBAR**, board vault **4 USDC + 12 HBAR**, moved across from the first pair by the owner key with `withdraw` and `withdrawHbar` (the plan said 50 and 25 HBAR).
 Keys 2, 3, 5, 6, 7, 9 each got 1 HBAR from key 12, so they exist as accounts.
 
 Key 1 (`0.0.11757942`) and key 12 (`0.0.11757972`) are completed accounts (each signed one EVM transaction).
 
-## ⚠️ The phone tier does not work on these Hedera vaults yet
+## The phone tier on Hedera: fixed and checked live
+
+The fault below was in the first pair of vaults. The main session applied the patch, unskipped the test (59 pass, none skipped) and redeployed both vaults with `HederaDeploy.s.sol:RedeployVaults` (2,199,248 gas each). Both are `exact_match` on Sourcify.
+
+Checked live on the new phone vault with a throwaway P-256 key:
+
+| Step | Tx | Gas used |
+|---|---|---|
+| `setApprovalKey` (owner, key 9) | `0x26a4977685cf6a032fc5790b53ea75c2681edd69c098fae6e85aa0a4ef76d7c5` | 67,968 |
+| **`fundTask`, phone tier, 1 + 1 USDC, no swap** (controller, key 1) | `0x7640219c0d3d0e7cc1e695c8e4417ab5ea94e2aaf5445c3d773746f2c316e609` | **1,244,539** |
+| `proposeRefund` of that task (settler, key 2) | `0xb8638de87088bf3e6dc17407e21319303b48219f7766e5d6049535f29aa0813a` | 28,786 |
+
+So the Solidity-only check costs about 950k gas more than the server tier. A phone-approved `fundTask` that also swaps should be sent with a gas limit of 3,500,000 (**believed** about 2.1M used: 1.24M measured here plus about 0.85M for the swap).
+
+### What went wrong the first time
 
 On Hedera a `STATICCALL` to `0x100` (the RIP-7212 address, Hedera id 0.0.256) **burns all the gas it is given** and returns empty.
 OpenZeppelin's `P256.verify` calls `staticcall(gas(), 0x100, …)` up to twice before its Solidity fallback, so the fallback never has gas.
@@ -34,7 +50,7 @@ The mirror node's `/contracts/results/{hash}/actions` shows the 0.0.256 call usi
 Fix (checked in a scratch copy: all 29 base tests and 12 Hedera tests pass, including a phone-tier test with `0x100` set to `INVALID`):
 `chain/hedera/p256-hook.patch`. `HeldVaultBase` gets a virtual `_verifyP256` and `HeldVaultHedera` overrides it with `P256.verifySolidity`.
 Then remove `vm.skip(true)` in `contracts/test/HeldVaultHedera.t.sol` and redeploy the two Hedera vaults. Allow about 15 HBAR on key 12 (deploys ~8 HBAR, `setup()` ~2.7 HBAR, plus the funding).
-**The server tier works today.** Until then the runtime must never send a phone approval to a Hedera vault.
+The server tier was never affected.
 
 ## The swap (step 1, from a plain key)
 
@@ -94,7 +110,8 @@ Note that `forge` on this Mac's PATH is Laravel Forge. Use `~/.foundry/bin/forge
 |---|---|---|
 | `fundTask`, server tier, with swap | 2,000,000 | 1,156,538 |
 | `fundTask`, server tier, no swap | 1,000,000 | **believed** ~300k (swap part is ~850k) |
-| `fundTask`, phone tier | — | broken until the P-256 fix (see above). **Believed** ~2.5M or more for the pure-Solidity check on Hedera. Measure it after the fix. |
+| `fundTask`, phone tier, no swap | 2,500,000 | **1,244,539** |
+| `fundTask`, phone tier, with swap | 3,500,000 | **believed** ~2.1M |
 | `reportDone` | 200,000 | 53,331 |
 | `proposeRelease` / `proposeRefund` | 200,000 | 29,406 |
 | `settle` | 300,000 | 72,672 |

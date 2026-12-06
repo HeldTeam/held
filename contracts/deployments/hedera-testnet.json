@@ -1,12 +1,15 @@
 {
   "chainId": 296,
   "escrow": "0xf959Ab1237D7BcD93FCd18719c5b84daD371AdDB",
-  "vaults": { "phone": "0xdCF6ac0Be78FF4E578E5c743bbDe7a1759243155", "board": "0x917CF4371928107784aB195232cB2496a183884A" },
+  "vaults": {
+    "phone": "0x47FF1342540A7886b0f38B71561f4c751907e0a6",
+    "board": "0x7235560485Ed74fC1c1F6AF7201344f596b36Cbe"
+  },
   "usdc": "0x0000000000000000000000000000000000001549",
-  "deployedAt": "2026-12-06T06:38:33Z",
+  "deployedAt": "2026-12-06T06:56:37Z",
   "txs": {
     "escrow": "0xfb11b4ab2ec61773c652d6e526af52f42042c591e88a3f67f6255ac78d2c73b6",
-    "phoneVault": "0xed11c1d790d5c375675cede19f819e967664a0055074a975fb1a48cbb8d09a3d",
-    "boardVault": "0x4d0a432d316549e593b26e295f5de01c6906f33037663af597932cfbbe66b557"
+    "phoneVault": "0xbc4dd8d964fc18856532435abf93a55b7c3d83a8fb333d294ab091a0bc0bf184",
+    "boardVault": "0x03bcb423a5db9d039f70d0988cd4785b2677d2aa72ec781301edc428da71d6aa"
   }
 }
