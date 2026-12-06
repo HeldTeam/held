@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HELD · the contracts, step by step</title>
+<meta name="description" content="A working model of HELD's vault and escrow contracts. Send a transaction as any party, move the clock, or set a state and see how it is reached.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233C6657'/%3E%3Cpath d='M10 9v14M22 9v14M10 16h12' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lifecycle.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">HELD</span>
+      <span class="tag">the contracts, step by step</span>
+    </div>
+    <h1>Every state a task can be in, and what moves it.</h1>
+    <p class="lede">A working model of HELD's two contracts, in your browser: the vault that holds a person's money and limits, and the escrow that holds a helper's pay until the bill is paid. Send a transaction as any party, move the clock, or set a state. The checks, their order and the reasons for a refusal are the Solidity's. Nothing here touches a chain: the real transactions are on the <a href="https://held.olivemike.workers.dev/">live board</a>.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#map">The map</a>
+      <a href="#fund">Fund a task</a>
+      <a href="#act">Move it along</a>
+      <a href="#ledger">The ledger</a>
+      <a href="#log">The log</a>
+      <a href="#notes">What is modelled</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div id="now" class="now" role="status" aria-live="polite">
+    <p class="now-state"><span id="now-pill" class="pill">No task yet</span> <span id="now-clock" class="now-clock"></span> <span id="now-text" class="now-text"></span></p>
+    <p id="now-last" class="now-last"></p>
+  </div>
+
+  <section id="map" aria-labelledby="map-title">
+    <h2 id="map-title" class="quiet-title">The map</h2>
+
+    <div class="bar">
+      <div class="tabs" id="rails" role="group" aria-label="Which chain's vault"></div>
+      <div class="bar-end">
+        <button id="reset" type="button">Start over</button>
+        <button id="next" type="button" class="primary"></button>
+      </div>
+    </div>
+
+    <figure class="map">
+      <div id="diagram" class="diagram"></div>
+      <figcaption>
+        <span class="key"><span class="sw here" aria-hidden="true"></span>where the task is</span>
+        <span class="key"><span class="sw open" aria-hidden="true"></span>can be sent now</span>
+        <span class="key"><span class="sw seen" aria-hidden="true"></span>the way it came</span>
+      </figcaption>
+    </figure>
+
+    <p id="from-here" class="from-here"></p>
+    <p class="map-note">Each box is a state the escrow keeps for a task, and each line is a call that moves it. Press a box to go there, or press Next for the usual story one step at a time.</p>
+
+    <div class="setstate">
+      <h3>Set the state</h3>
+      <div class="tabs" id="states" role="group" aria-label="Set the state"></div>
+      <p class="note">Setting a state starts over and sends the transactions that lead there, so the log shows how it was reached. There is no other way in: the contracts have no function that sets a state.</p>
+    </div>
+  </section>
+
+  <section id="fund">
+    <div class="head">
+      <h2>Fund a task</h2>
+      <p>HELD's server key can call one function on a person's vault, <code>fundTask</code>. It asks. The vault decides, and its checks run in the order shown.</p>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h3>HELD's server key</h3>
+        <p class="who">The vault's controller. It cannot take money out, change a limit or change the phone's key.</p>
+
+        <div class="field">
+          <span class="field-name" id="bills-name">The bill</span>
+          <div class="tabs" id="bills" role="group" aria-labelledby="bills-name"></div>
+        </div>
+        <div class="field">
+          <span class="field-name" id="helpers-name">The helper</span>
+          <div class="tabs" id="helpers" role="group" aria-labelledby="helpers-name"></div>
+        </div>
+        <div class="field">
+          <label class="field-name" for="how">How it is sent</label>
+          <select id="how">
+            <optgroup label="As it should be">
+              <option value="phone">The phone signs it</option>
+              <option value="alone">The server acts alone</option>
+            </optgroup>
+            <optgroup label="Things that should be refused">
+              <option value="amount">The server raises the amount after the phone signed</option>
+              <option value="replay">The server reuses an approval from another task</option>
+              <option value="address">The server gives a different payout address</option>
+              <option value="fee">The helper asks for a $12 fee</option>
+              <option value="price">The price moves 5% before it lands</option>
+              <option value="twice">The server sends the same task again</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <p id="fund-sum" class="sum"></p>
+        <button type="button" class="act primary" data-act="fund"><span class="t">Fund the task</span><code>vault.fundTask</code></button>
+      </div>
+
+      <div class="card">
+        <h3>What the vault checks</h3>
+        <p id="gate-note" class="who"></p>
+        <ol id="gate" class="gate"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="act">
+    <div class="head">
+      <h2>Move it along</h2>
+      <p>Each party has its own calls and no one else's. A button with a dashed edge would be refused right now. Press it anyway: the log gives the contract's reason.</p>
+    </div>
+
+    <div class="parties">
+      <div class="card">
+        <h3 id="helper-title">The helper</h3>
+        <p class="who" id="helper-who">The address the task names. They pay the bill with their own money first.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="report"><span class="t">I've paid it</span><code>escrow.reportDone</code></button>
+          <button type="button" class="act" data-act="helperObject"><span class="t">That's not right</span><code>escrow.object</code></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>HELD's settler key</h3>
+        <p class="who">It proposes where the money goes. It cannot move it, and a proposal starts a wait.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="releaseChecked"><span class="t">Release, biller confirmed</span><code>proposeRelease(true) · 2 min</code></button>
+          <button type="button" class="act" data-act="releaseUnchecked"><span class="t">Release, not confirmed</span><code>proposeRelease(false) · 5 min</code></button>
+          <button type="button" class="act" data-act="refund"><span class="t">Refund</span><code>proposeRefund · 2 min</code></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>The person</h3>
+        <p class="who">They own the vault. Their phone holds the key that approves larger payments.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="ownerObject"><span class="t">Something's wrong</span><code>vault.objectTo</code></button>
+          <button type="button" class="act" data-act="pause"><span class="t" id="pause-label">Pause the vault</span><code id="pause-code">vault.setPaused(true)</code></button>
+          <button type="button" class="act" data-act="withdraw"><span class="t">Take $10 out</span><code>vault.withdraw</code></button>
+          <button type="button" class="act" data-act="newPhone"><span class="t">Get a new phone</span><code>off the chain</code></button>
+          <button type="button" class="act" data-act="setKey"><span class="t">Put the phone's key on the vault</span><code>vault.setApprovalKey</code></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Anyone</h3>
+        <p class="who">Once the wait is over, settling needs no permission. The money can only go where the proposal said.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="settle"><span class="t">Settle</span><code>escrow.settle</code></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>The arbitrator</h3>
+        <p class="who">Decides only after two objections. Before that the key can do nothing.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="resolveHelper"><span class="t">Decide for the helper</span><code>escrow.resolve(true)</code></button>
+          <button type="button" class="act" data-act="resolvePerson"><span class="t">Decide for the person</span><code>escrow.resolve(false)</code></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>The clock</h3>
+        <p class="who">Time moves only when you move it. Limits for the day and the week follow it.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="t30"><span class="t">30 seconds</span><code>pass</code></button>
+          <button type="button" class="act" data-act="t120"><span class="t">2 minutes</span><code>pass</code></button>
+          <button type="button" class="act" data-act="t300"><span class="t">5 minutes</span><code>pass</code></button>
+          <button type="button" class="act" data-act="tDay"><span class="t">To the next day</span><code>00:00 UTC</code></button>
+          <button type="button" class="act" data-act="tWeek"><span class="t">To the next week</span><code>Thursday 00:00 UTC</code></button>
+        </div>
+      </div>
+
+      <div class="card wide">
+        <h3>A stranger</h3>
+        <p class="who">A key with no role, trying each door. All of these are refused. Settling is the one call open to everyone, and it is under Anyone.</p>
+        <div class="btns">
+          <button type="button" class="act" data-act="xFund"><span class="t">Fund a task</span><code>vault.fundTask</code></button>
+          <button type="button" class="act" data-act="xWithdraw"><span class="t">Take the money</span><code>vault.withdraw</code></button>
+          <button type="button" class="act" data-act="xPause"><span class="t">Pause the vault</span><code>vault.setPaused</code></button>
+          <button type="button" class="act" data-act="xKey"><span class="t">Swap the phone's key</span><code>vault.setApprovalKey</code></button>
+          <button type="button" class="act" data-act="xReport"><span class="t">Say it's paid</span><code>escrow.reportDone</code></button>
+          <button type="button" class="act" data-act="xRelease"><span class="t">Propose a release</span><code>escrow.proposeRelease</code></button>
+          <button type="button" class="act" data-act="xObject"><span class="t">Object</span><code>escrow.object</code></button>
+          <button type="button" class="act" data-act="xResolve"><span class="t">Decide the dispute</span><code>escrow.resolve</code></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ledger">
+    <div class="head">
+      <h2>The ledger</h2>
+      <p>What the two contracts hold after the last transaction: the task, the money, and how much of each limit is used.</p>
+    </div>
+    <div class="ledger">
+      <div class="card" id="task-card"></div>
+      <div class="card" id="money-card"></div>
+      <div class="card" id="limits-card"></div>
+      <div class="card" id="vault-card"></div>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="head">
+      <h2>The log</h2>
+      <p>Every transaction sent on this page, newest first: who sent it, what the contract answered, and the events it wrote.</p>
+    </div>
+    <div id="log-list" class="log"></div>
+  </section>
+
+  <section id="notes">
+    <div class="head">
+      <h2>What is modelled, and what is not</h2>
+      <p>The model is a port by hand of the contracts' rules. It is not the contracts.</p>
+    </div>
+    <ul class="notes">
+      <li><b>The rules are the contracts' rules.</b> Each check, the order they run in and the name of each refusal come from <a class="out" href="https://github.com/HeldTeam/held/blob/main/contracts/src/HeldVaultBase.sol" target="_blank" rel="noopener">HeldVaultBase.sol</a>, the two chains' own parts, and <a class="out" href="https://github.com/HeldTeam/held/blob/main/contracts/src/HeldEscrow.sol" target="_blank" rel="noopener">HeldEscrow.sol</a>. The model has its own tests, which follow the contracts' tests case by case. A refused transaction changes nothing, as on a chain.</li>
+      <li><b>The phone's signature is not computed.</b> On a chain it is a P-256 signature, made in the phone's secure hardware, over a SHA-256 hash of eleven values: the vault, the chain, the vault's counter and every field of the request. Here an approval is "this key, over these exact values". It is refused in the same cases: another key, any changed value, or a second use.</li>
+      <li><b>Names resolve from a table.</b> On Sepolia the real vault asks ENS inside the transaction and pays the address the name gives. On Hedera there is no ENS to ask, so the vault pays the address in the request and HELD's server does the lookup. Choose "The server gives a different payout address" on each chain to see the difference.</li>
+      <li><b>The swap is a price, not a pool.</b> The real vaults buy exactly the missing USDC on Uniswap v3 on Sepolia and on SaucerSwap on Hedera. Here the price is fixed near the test networks' price, and moves only when you choose "The price moves".</li>
+      <li><b>The numbers are the test deployments' numbers.</b> $150 a task, $250 a day and $250 a week with the phone's approval. $50, $100 and $100 for the server alone. A fee of at most $10, a commission of $1, and a wait of 2 minutes after a checked proposal or 5 minutes after an unchecked one. The waits are short so a demo can finish: the design calls for 48 hours.</li>
+      <li><b>The week turns on Thursday.</b> The vault counts days and weeks from 1 January 1970 in UTC, which was a Thursday. Nothing can reset a count early, on this page or on a chain.</li>
+      <li><b>Left out:</b> gas, block times, and addresses. Parties are shown by name, and task ids are shortened.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p>Built for ETHGlobal Agentic Markets, December 2026. A model in your browser: no chain, no wallet, no keys. <a href="https://held.olivemike.workers.dev/">The live board</a> · <a href="https://github.com/HeldTeam/held" target="_blank" rel="noopener">Source</a></p>
+</footer>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
