@@ -91,6 +91,7 @@ There is no helper database. The marketplace knows one name, the parent, and rea
 | **The name decides the chain.** `jo.heldapp.eth` asks for USDC on Hedera and carries a Hedera address under that chain's coin type, so Jo is paid from the Hedera vault. | `parseErc7930` in [backend/src/names/index.ts](backend/src/names/index.ts) |
 | **The vault resolves the name itself.** On Sepolia `fundTask` takes the helper's name, resolves it through the ENSv2 Universal Resolver inside the transaction, and pays that address. A stale or wrong address from the server cannot be paid. | [contracts/src/HeldVaultSepolia.sol](contracts/src/HeldVaultSepolia.sol#L43-L60) |
 | The phone signs over the hash of the helper's name, so the user's approval is for that name. | [ios/Held/Approval/ApprovalMessage.swift](ios/Held/Approval/ApprovalMessage.swift) |
+| **The agent writes back.** After a payout, the helper's `held.record` on their name goes up by one. It is written by a key that the resolver allows to set that one record and nothing else, so a helper's track record lives on their name, not in our database. | `bumpRecord` in [backend/src/market.ts](backend/src/market.ts), `writeTrackRecord` in [backend/src/names/index.ts](backend/src/names/index.ts) |
 | Registering the parent, writing the records, and checking them (30 checks). | [chain/ens](chain/ens) |
 | The live board reads the helpers from ENS in front of you, and checks any name you type, record by record. | [backend/public/board.js](backend/public/board.js) |
 
@@ -154,6 +155,13 @@ The addresses the Worker uses are read from [contracts/deployments](contracts/de
 
 Each of these is also an entry on the [decision log](https://hashscan.io/testnet/topic/0.0.11757955), numbers 45 to 77. The run used the phone vaults that were current at the time, [`0xda2F…13f8`](https://sepolia.etherscan.io/address/0xda2F7006eae6F277446533dA0a84a47Ac46d13f8) on Sepolia and [`0x47FF…e0a6`](https://hashscan.io/testnet/contract/0.0.11758229) on Hedera. Both were then replaced with fresh ones for the recording, for the reason above.
 
+A later run on the current Sepolia vault, after the record write-back was wired in:
+
+| What | Transaction |
+|---|---|
+| Sepolia: the phone bill again, funded from the fresh vault with the phone's approval | [`0x48020e91…60fb`](https://sepolia.etherscan.io/tx/0x48020e913678b424fdb0c5e839369d0c9007bf095b0044bfa54a00ddea3460fb) |
+| Sepolia: after the payout, the record writer key raises `held.record` on `mira.heldapp.eth` from 12 jobs done to 13 | [`0x16820c0f…30b5`](https://sepolia.etherscan.io/tx/0x16820c0f05046db2ac4009416b63bd861fc352e37120cc399df66a4dc85e30b5) |
+
 From rehearsal, on throwaway copies of the same contracts with every role held by one key:
 
 | What | Transaction |
@@ -201,7 +209,7 @@ On first launch the app points at `http://localhost:8787`. A long press on the H
 |---|---|---|
 | Vault, limits, swap, escrow, waiting time, payout | Yes, on Sepolia and on Hedera testnet | Test tokens. The waiting time is 2 minutes, not 48 hours. On Hedera the stablecoin is SaucerSwap's test USDC, not Circle's. |
 | A vault per user | One vault per chain is deployed ahead and handed to the phone at setup | A vault deployed for each user when they set up |
-| Helper names and records | Yes, ENSv2 on Sepolia | Three test helpers we created |
+| Helper names and records | Yes, ENSv2 on Sepolia. A helper's record goes up on their name after each payout | Three test helpers we created |
 | Choosing the chain from the helper's name | Yes | On Hedera the runtime, not the vault, turns the name into an address, and the phone signs over both |
 | Bids | Yes: three separate helper agents answer bid requests and sign their bids | We run all three. Real helpers run their own. |
 | Bid choice, funding decision, evidence check, wording | Yes: Claude, with code checking every answer | Prices on the two test pools are arbitrary, so the agent does not compare swap cost across chains yet |

@@ -66,6 +66,7 @@ HELD's marketplace has no helper database. It knows one name, `heldapp.eth`, and
 - **The name decides the chain.** `jo.heldapp.eth` asks for USDC on Hedera and carries a Hedera address under that chain's coin type. HELD reads both and pays Jo from the user's Hedera vault. `mira` and `sam` are paid on Sepolia.
 - A bid or a "done" report is accepted only if it is signed by the address the helper's name resolves to.
 - On Sepolia the vault resolves the helper's name itself, through the ENSv2 Universal Resolver, inside the funding transaction, and pays only that address. The phone's signature is over the hash of the name, so the user approves a name, not an address the server chose.
+- After a payout the agent raises the helper's track record on their name. The key that writes it may set that one record and nothing else, which the resolver enforces.
 - HELD's own agent, `agent.heldapp.eth`, has records for what it does, where other agents submit to it, where its decision log is, and an ENSIP-25 `agent-registration` record linking to its ERC-8004 identity.
 - The live board reads the helpers from ENS in front of the judge and checks any name typed into it, record by record.
 

@@ -26,7 +26,7 @@ contracts/script/fresh-phone-vault.sh hedera     # or: sepolia
 (cd backend && bunx wrangler deploy)
 ```
 
-Then wait for the Worker to pick the new vault up. This takes about five minutes, not seconds: the long-lived part of the Worker (the Durable Objects) keeps running the previous version for a while after a deploy. It is ready when `build.live` is `true` here, and the vault addresses are the new ones:
+Then wait for the Worker to pick the new vault up. This takes two to five minutes, not seconds: the long-lived part of the Worker (the Durable Objects) keeps running the previous version for a while after a deploy. It is ready when `build.live` is `true` here, and the vault addresses are the new ones:
 
 ```sh
 curl -s https://held.olivemike.workers.dev/v1/market/config
