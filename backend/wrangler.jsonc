@@ -14,8 +14,8 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Runtime", "Market"] }],
   "vars": {
-    "PARENT_NAME": "",
-    "LOG_TOPIC_ID": "",
+    "PARENT_NAME": "heldapp.eth",
+    "LOG_TOPIC_ID": "0.0.11757955",
     "SIMULATE": "0"
   },
   "observability": { "enabled": true }

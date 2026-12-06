@@ -15,6 +15,19 @@ export interface Env {
   LOG_TOPIC_ID: string;
   /** "1" runs with a simulated chain, fixture helpers and an in-memory log, for local development. */
   SIMULATE: string;
+
+  // Added by the Backend lane. All optional; the demo timings in shared/api.md apply when unset.
+  /** "rules" skips Claude and decides by rule (tests). Anything else calls Claude. */
+  AI_MODE?: string;
+  BASE_ALARM_SECONDS?: string;
+  BID_WINDOW_SECONDS?: string;
+  SILENT_SECONDS?: string;
+  APPROVAL_TTL_SECONDS?: string;
+  /** Simulated escrow only: the cool-off after a checked release proposal. */
+  COOL_OFF_SECONDS?: string;
+  COOL_OFF_UNCHECKED_SECONDS?: string;
+  /** How long a reported task waits for the biller's confirmation before releasing unchecked. */
+  CONFIRM_GRACE_SECONDS?: string;
 }
 
 export type Rail = "sepolia" | "hedera";
