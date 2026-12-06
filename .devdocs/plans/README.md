@@ -80,6 +80,8 @@ Decisions 35 to 39 cover the demo's chain, wallet, registry, swap and cool-off. 
 | [04-deployment.md](04-deployment.md) | Parts list, what the founder supplies, deploy steps |
 | [05-partner-prizes.md](05-partner-prizes.md) | The three prizes, what each requires, the rules that bind us |
 | [06-schedule.md](06-schedule.md) | The clock, the lanes, the checkpoints, the video, the submission pack, the risks |
+| [07-submission.md](07-submission.md) | The text for the ETHGlobal form and the three prize write-ups, and the checks before sending |
+| [08-runbook.md](08-runbook.md) | How to run the demo on the live system: the steps, the waits, fresh vaults, the video shots |
 | [research/01-prior-art-conflicts.md](research/01-prior-art-conflicts.md) | Fifteen closest ETHGlobal projects and how to position against them |
 | [research/02-partner-prizes.md](research/02-partner-prizes.md) | Every prize and rule, quoted from ethglobal.com. Written before the change of partner. |
 | [research/03-crypto-stack-feasibility.md](research/03-crypto-stack-feasibility.md) | Addresses and calls, checked live on Sepolia. Its Bloxchain section no longer applies. |
