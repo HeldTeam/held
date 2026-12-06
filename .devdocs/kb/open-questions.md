@@ -2,7 +2,7 @@
 
 [← Index](README.md)
 
-Decisions 1–18 were made on 2 December 2026. Decisions 19–24 set out HELD's core loop: the wallet, SMS, email and calls as data sources, Dark State detection, the helper marketplace and escrow. Decisions 25–34 accept the recommended defaults for the questions that loop raised.
+Decisions 1–18 were made on 2 December 2026. Decisions 19–24 set out HELD's core loop: the wallet, SMS, email and calls as data sources, Dark State detection, the helper marketplace and escrow. Decisions 25–34 accept the recommended defaults for the questions that loop raised. Decisions 35–39 were made on 5–6 December 2026 for the hackathon demo build, and are listed in their own section below.
 
 ## Decisions
 
@@ -42,6 +42,18 @@ Decisions 1–18 were made on 2 December 2026. Decisions 19–24 set out HELD's 
 | 32 | **Blockchain, wallet and stablecoins** | One low-fee chain with good smart-wallet support, passkey sign-in and recovery, and both Australian- and US-dollar stablecoins | Sets the criteria for the chain, wallet and stablecoins; the specific picks come in Phase 0 | [architecture.md](architecture.md) |
 | 33 | **AI model cost** | Start with Claude Opus 5.5 and measure the cost per user per month. Try a cheaper model on routine tasks only if quality holds up in testing. | Opus 5.5 at launch, with cost tracked per user | [architecture.md](architecture.md) |
 | 34 | **Records of crisis events** | Keep nothing beyond the task log, unless Australian counsel advises otherwise | Only the task log is kept; there are no separate crisis records | [privacy-and-compliance.md](privacy-and-compliance.md) |
+
+## Hackathon demo build
+
+Decisions 35–39 cover the demo built for ETHGlobal Agentic Markets (3–10 December 2026). They were proposed in the build plan on 5 December 2026 and accepted on 6 December 2026. They set testnet and demo choices only. No earlier decision changes.
+
+| # | Question | Decision | What it changes | See |
+|---|---|---|---|---|
+| 35 | **Chain and tokens for the demo** | **Ethereum Sepolia**, a testnet. Test USDC is the stablecoin and WETH is the volatile token. | Makes decision 32 specific for the demo only. The production chain and the Australian-dollar stablecoin are still picked in Phase 0. | [architecture.md](architecture.md) |
+| 36 | **Smart wallet for the demo** | A **Bloxchain governed account** that the user owns. HELD's key can call one function only: funding a task. Raising a limit goes through Bloxchain's time-lock, which is at least 1 day. | Implements the scoped key and the 24-hour delay on raising limits. Spending caps live in HELD's own funding contract, because Bloxchain limits which functions a key can call, not amounts. Passkey sign-in is not in the demo. | [handoff.md](handoff.md) |
+| 37 | **Helper registry for the demo** | **ENS.** Each helper is an ENS subname on Sepolia that carries their payout address, payment preference, bid endpoint, skills and track record. HELD's agent has its own name. | HELD finds helpers and pays them by resolving their names | [marketplace.md](marketplace.md) |
+| 38 | **Swap route for the demo** | **Uniswap**, WETH to USDC, for exactly the amount the task is short | Makes the "one approved route" in decision 22 specific for the demo | [handoff.md](handoff.md) |
+| 39 | **Escrow cool-off in the demo** | **2 minutes**, fixed when the demo escrow is deployed | Decision 25 is unchanged: the product's cool-offs stay at 72 hours and 7 days | [marketplace.md](marketplace.md) |
 
 ## Still open
 

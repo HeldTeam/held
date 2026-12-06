@@ -76,4 +76,4 @@ The full set is in [principles-and-voice.md](principles-and-voice.md).
 | [architecture.md](architecture.md) | Local-first with sync, the detector, wallet and keys, escrow contract, AI relay, model, tools, evals |
 | [roadmap.md](roadmap.md) | Phases from legal groundwork to MVP to breadth, plus what's out of scope |
 | [launch-country.md](launch-country.md) | Why Australia, updated for the escrow model |
-| [open-questions.md](open-questions.md) | Decisions 1–34, and anything still open |
+| [open-questions.md](open-questions.md) | Decisions 1–39, and anything still open |
