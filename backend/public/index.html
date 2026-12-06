@@ -1,1 +1,98 @@
-<!doctype html><meta charset="utf-8"><title>HELD</title><p>Live board: not built yet.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HELD · live board</title>
+<meta name="description" content="HELD's marketplace, live: helpers resolved from ENS, tasks, bids, escrow, and every decision the agent makes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233C6657'/%3E%3Cpath d='M10 9v14M22 9v14M10 16h12' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">HELD</span>
+      <span class="tag">live board</span>
+      <span id="mode" class="pill quiet" hidden></span>
+    </div>
+    <h1>When someone goes quiet, the bills still come due.</h1>
+    <p class="lede">HELD is an AI agent for people with CPTSD. On a hard day it hires a helper to pay a bill, inside limits its user set on a good day. This page is the market's side of it, read live: the helpers come from <a id="parent-link" href="#" target="_blank" rel="noopener">ENS</a>, the money moves through a vault and an escrow on two chains, and every decision the agent makes is written to a public log.</p>
+    <nav class="jump">
+      <a href="#helpers">Helpers</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#console">Helper console</a>
+      <a href="#log">Decisions</a>
+      <a href="#wiring">Contracts</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="helpers">
+    <div class="head">
+      <h2>Helpers</h2>
+      <p>Nothing here is stored by HELD. Each card is read from the helper's ENS name when this page asks, through the ENSv2 Universal Resolver on Sepolia. The name says what the helper takes, where to send a bid request, and which chain they want to be paid on.</p>
+    </div>
+    <div id="helper-list" class="grid three"><div class="card skeleton">Reading names…</div></div>
+
+    <form id="check-form" class="check">
+      <label for="check-name">Check any name</label>
+      <div class="row">
+        <input id="check-name" name="name" placeholder="jo.heldapp.eth" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="submit">Check</button>
+      </div>
+      <div id="check-result"></div>
+    </form>
+  </section>
+
+  <section id="tasks">
+    <div class="head">
+      <h2>Tasks</h2>
+      <p>A task shows a helper only what the job needs. The agent chooses a bid, decides whether to fund it from a live price, and the user's vault checks the limits again on-chain. Then the money waits in escrow.</p>
+    </div>
+    <div class="actions">
+      <button id="run-sepolia" class="primary">Run a demo task · helper paid on Ethereum</button>
+      <button id="run-hedera" class="primary">Run a demo task · helper paid on Hedera</button>
+      <button id="advance" class="quiet" title="Moves the runtime's clock forward, so a bill due later comes due.">Demo clock: a day passes</button>
+    </div>
+    <p id="action-note" class="note" hidden></p>
+    <div id="task-list" class="stack"><div class="card skeleton">Loading tasks…</div></div>
+  </section>
+
+  <section id="console">
+    <div class="head">
+      <h2>Helper console</h2>
+      <p>What a helper sees: the bill, the reference, the fee. Nothing about who the user is or why they need help. In the demo, pressing the button stands in for paying the bill with the helper's own money.</p>
+    </div>
+    <div class="tabs" id="console-tabs"></div>
+    <div id="console-list" class="stack"><div class="card skeleton">Choose a helper.</div></div>
+  </section>
+
+  <section id="log">
+    <div class="head">
+      <h2>The agent's decisions</h2>
+      <p>Each line is one message on a Hedera Consensus Service topic: what the agent knew, what it chose and why. The network sets the order and the time, so HELD cannot rewrite it afterwards. It covers tasks on both chains and holds no personal details.</p>
+    </div>
+    <p id="log-source" class="note"></p>
+    <div id="log-list" class="log"><div class="card skeleton">Reading the topic…</div></div>
+  </section>
+
+  <section id="wiring">
+    <div class="head">
+      <h2>Contracts</h2>
+      <p>The user's money sits in their own vault. HELD's key can call one function on it. The escrow has no owner and two exits: the helper or back to the vault.</p>
+    </div>
+    <div id="wiring-list" class="grid two"></div>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p>Built for ETHGlobal Agentic Markets, December 2026. Test networks and test tokens only. <a href="https://github.com/HeldTeam/held" target="_blank" rel="noopener">Source</a></p>
+</footer>
+
+<script src="board.js" defer></script>
+</body>
+</html>
