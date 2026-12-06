@@ -1,0 +1,26 @@
+{
+  "chainId": 11155111,
+  "escrow": "0xfd84eFb7E761Ef3f90251c6c3758eFD5C99C7128",
+  "vaults": {
+    "phone": "0x8711c072a126DD58210dc43aFD5CA387e5cE6FBB",
+    "board": "0x42Bc30212A270743FaF35AbC21C178a36e2364B3"
+  },
+  "usdc": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+  "deployedAt": "2026-12-06T06:37:25Z",
+  "txs": {
+    "escrow": "0x117190f70f2db01a0a855e5a171acb63f68ef447e02158f6b711fc2181bfc924",
+    "phoneVault": "0xa9f5c93ee9f98af961d8d6c7df6a4c22e7d5f1682329dca41fea7785777ff58d",
+    "boardVault": "0x468b3e1aad8e07d153592a6bf8c2091822d51f0b7bc9983dcbf04ca3ce28c3d7"
+  },
+  "_note": "THROWAWAY test deployment, not for the app. Key 10 is owner, controller and settler; vaults.phone ran the live test (server caps 50 USDC), vaults.board is unused.",
+  "run": {
+    "fundTaskServerTierWithSwap": "0x809c7cfc19ac664458874f7c1f888cb2d045860ed83614e39a8325e36de95de7",
+    "fundTaskOverCapReverted": "0xecdc5bdfb94d0e677d7c639e18e5650d0d1692fa39239592107f9244d574c8fb",
+    "openDirectByKey10": "0xd9207718a301e08f3df8b2f94e08e15a35083c0fe76eca5e42b51bca1a691380",
+    "reportDone": "0xef1417298e3df742e717649d969c1d4e8f1f6db268ac8569e890aa9b717ca325",
+    "proposeReleaseA": "0x976776f78934d7ad4b7c85ff90510304218d59756b4bffecc82298372a6720ba",
+    "proposeReleaseB": "0x51ccca3ad227ebcec92afafb44f1138460539cd83b323ec8d21052cd16bdbe1f",
+    "settleA": "0xddbe2078b6ad35e8228c5e5e99517818ac29970b0b82b0381585e981ba89baf8",
+    "settleB": "0xde1864c514d15a7c0596fe30d0b5342957385ddc5b2fd036964197fc36f3c114"
+  }
+}
