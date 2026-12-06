@@ -49,9 +49,11 @@ enum Ask {
 final class AskDelegate: NSObject, UNUserNotificationCenterDelegate {
     var onAnswer: ((String) -> Void)?
 
+    /// The question arrived while the app is open: ask it in the app instead of over it.
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .list]
+        await MainActor.run { onAnswer?(UNNotificationDefaultActionIdentifier) }
+        return []
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
