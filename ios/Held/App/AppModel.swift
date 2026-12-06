@@ -112,16 +112,20 @@ final class AppModel {
         do {
             let key = try ApprovalKey.loadOrCreate()
             keyHome = key.home.rawValue
-            let created = try await api.createRuntime(plan: Seed.plan, items: Seed.items(), approvalKey: key.publicKey)
+            let ledger = Seed.items()
+            let created = try await api.createRuntime(plan: Seed.plan, items: ledger, approvalKey: key.publicKey)
             token = created.token
             vaults = created.vaults ?? [:]
             defaults.set(created.id, forKey: Keys.runtime)
             defaults.set(created.token, forKey: Keys.token)
             defaults.set(try? JSONEncoder().encode(vaults), forKey: Keys.vaults)
+            plan = Seed.plan
+            items = ledger          // the ledger is the phone's own; the runtime holds a copy
             runtimeId = created.id
-            await Ask.requestPermission()
             connect()
             await refresh()
+            // Asked last, so the answer never holds up setup.
+            Task { await Ask.requestPermission() }
         } catch {
             notice = (error as? API.Failure)?.message ?? "Setting up didn't work. Nothing was changed."
         }
