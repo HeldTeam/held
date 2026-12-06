@@ -20,7 +20,7 @@ key() { jq -r ".keys[\"$1\"].address" "$C"; }
 send() {
   local index=$1 gas=$2; shift 2
   local out status
-  out=$("$CAST" send "$@" --mnemonic "$DEMO_MNEMONIC" --mnemonic-index "$index" --rpc-url "$RPC" --gas-limit "$gas" $LEGACY --json)
+  out=$("$CAST" send "$@" --mnemonic "$DEMO_MNEMONIC" --mnemonic-index "$index" --rpc-url "$RPC" --gas-limit "$gas" $LEGACY --json) || { echo "the node refused it: $(jq -r '.errors[0].message // .' <<<"$out" 2>/dev/null | head -c 300)" >&2; exit 1; }
   status=$(jq -r .status <<<"$out")
   echo "  $(jq -r .transactionHash <<<"$out") status $status"
   [ "$status" = "0x1" ] || { echo "that transaction reverted; stopping" >&2; exit 1; }
